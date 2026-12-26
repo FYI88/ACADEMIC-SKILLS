@@ -1,0 +1,39 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{selection}{HTML}{CD5417}
+\definecolor{neutral}{gray}{.50}
+\input{student.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (7.25,4.55);
+% Amphitheater viewed from the front, curved rows of 10 students.
+\foreach \r in {0,...,9}{
+ \pgfmathsetmacro{\y}{.99+\r*.30}
+ \pgfmathsetmacro{\w}{2.45+\r*.15}
+ \draw[black!45,line width=.40pt] ({2.1-\w/2},\y-.11) .. controls ({2.1-\w/4},\y-.27) and ({2.1+\w/4},\y-.27) .. ({2.1+\w/2},\y-.11);
+ \foreach \c in {0,...,9}{
+  \pgfmathtruncatemacro{\id}{10*\r+\c}
+  \pgfmathsetmacro{\x}{2.1+(\c-4.5)*\w/10}
+  \pgfmathsetmacro{\yy}{\y+.16*((\c-4.5)/4.5)^2}
+  \def\clr{neutral}
+  \foreach \j in {3,8,14,27,31,46,52,65,70,79,86,94}{\ifnum\id=\j\global\def\clr{selection}\fi}
+  \seat{\x}{\yy}{\clr}
+ }
+}
+\draw[black!45,thin] (.78,.56)--(3.42,.56);
+\node[font=\small,align=center] at (2.1,.23) {Population $N=100$};
+% curved circulation aisles and lecturer desk
+\draw[black!45,line width=.36pt] (.78,.76) .. controls(.40,1.80)and(.12,3.15)..(.04,3.92);
+\draw[black!45,line width=.36pt] (3.42,.76) .. controls(3.80,1.80)and(4.08,3.15)..(4.16,3.92);
+% arrow and sampled cohort
+\draw[-{Stealth[length=2mm]},selection,line width=.85pt] (4.15,2.45)--(4.90,2.45);
+\node[font=\footnotesize,above,text=selection] at (4.52,2.45) {Tirage};
+\foreach \r in {0,...,2}{\foreach \c in {0,...,3}{
+ \begin{scope}[shift={({5.12+\c*.48},{1.08+\r*.88})},scale=.83]\student{0}{0}{selection}{\r+\c}\end{scope}
+}}
+\draw[black!45,thin] (4.88,.56)--(6.80,.56);
+\node[font=\small,align=center] at (5.84,.23) {Échantillon $n=12$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,331 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,xcolor,geometry,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\geometry{top=19mm,bottom=17mm,left=18mm,right=18mm}
+\definecolor{yellowmark}{HTML}{FFF1A0}
+\definecolor{linegray}{gray}{.78}
+\definecolor{softgray}{gray}{.96}
+\definecolor{muted}{gray}{.40}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily GUIDES D'ONDES}
+\fancyhead[R]{\small\sffamily TD 1 / CORRIGÉ VISUEL}
+\fancyfoot[L]{\small\sffamily Chapitres 1--2}
+\fancyfoot[R]{\small\sffamily\thepage\ / 6}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\TE}{\mathrm{TE}}
+\newcommand{\TM}{\mathrm{TM}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\E}{\mathbf E}
+\newcommand{\hi}[1]{\colorbox{yellowmark}{\strut #1}}
+\newcommand{\head}[2]{\vspace*{1mm}{\sffamily\small\color{muted}#1}\par{\fontsize{28}{32}\selectfont\bfseries #2}\par\vspace{1.4mm}\hrule\vspace{4mm}}
+\newcommand{\sub}[1]{\par\vspace{1.5mm}{\large\bfseries #1}\par}
+\newcommand{\capn}[1]{{\small\color{muted}#1}}
+\newcommand{\panel}[1]{\par\noindent\fcolorbox{linegray}{softgray}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#1}}\par}
+\newcommand{\linegap}{\vspace{3mm}}
+\newcommand{\checkb}{\(\square\)}
+\tikzset{>=Stealth,diagram/.style={line width=.65pt},flow/.style={-{Stealth[length=2.4mm]},line width=.7pt},boxstep/.style={draw=black,rounded corners=2pt,inner sep=6pt,align=center,font=\small},marked/.style={boxstep,fill=yellowmark},tinylabel/.style={font=\scriptsize},smalllabel/.style={font=\small},axis/.style={->,line width=.6pt}}
+\begin{document}
+
+\newcommand{\go}[3]{\par\begin{center}\begin{tikzpicture}[font=\small]
+\node[boxstep,text width=4.3cm](a){#1};
+\node[boxstep,text width=4.3cm,right=8mm of a](b){#2};
+\node[marked,text width=4.3cm,right=8mm of b](c){#3};
+\draw[flow](a)--(b);\draw[flow](b)--(c);
+\end{tikzpicture}\end{center}}
+\newcommand{\band}[4]{\begin{center}\begin{tikzpicture}
+\draw[->](0,0)--(15,0)node[right]{#4};
+\draw[yellowmark,line width=10pt](4,0)--(10,0);
+\draw[thick](4,0)--(10,0)node[midway,above=4pt]{\bfseries #3};
+\foreach \x/\v in {4/{#1},10/{#2}}{\draw[thick](\x,.3)--(\x,-.3)node[below]{\v};}
+\end{tikzpicture}\end{center}}
+\head{EXERCICE 1 / SECTION RECTANGULAIRE}{Comment tracer les champs ?}
+\go{Indice nul}{Remplace-le par zéro\\$\sin 0=0$, $\cos 0=1$}{Garde les composantes\\qui survivent}
+\sub{1. Champ électrique \quad / \quad regarde le guide de face}
+Dans les formules TE, $E_x$ contient $n$ et $E_y$ contient $m$. Le champ $E_z$ est toujours nul.
+\begin{center}
+\begin{tikzpicture}
+\foreach \k in {1,2,3}{
+\begin{scope}[shift={({5.5*(\k-1)},0)}]
+\draw (0,0) rectangle(4.5,2);
+\node at (2.25,2.36){$\TE_{\k0}$};
+\foreach \i in {1,...,17}{\pgfmathsetmacro{\h}{.82*sin(180*\k*\i/18)}
+\ifdim\h pt>0.02pt \draw[->,thick](\i/4,1-\h)--(\i/4,1+\h);\else
+\ifdim\h pt<-.02pt \draw[->,thick](\i/4,1-\h)--(\i/4,1+\h);\else\draw[dashed](\i/4,0)--(\i/4,2);\fi\fi}
+\draw (0,-3)rectangle(4.5,-1);
+\node at (2.25,-.65){$\TE_{0\k}$};
+\foreach \i in {1,...,11}{\pgfmathsetmacro{\h}{.61*sin(180*\k*\i/12)}
+\foreach \x in {.75,2.25,3.75}{\ifdim\h pt>.02pt\draw[->](\x+\h,-3+\i/6)--(\x-\h,-3+\i/6);\else\ifdim\h pt<-.02pt\draw[->](\x+\h,-3+\i/6)--(\x-\h,-3+\i/6);\else\draw[dashed](0,-3+\i/6)--(4.5,-3+\i/6);\fi\fi}}
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\hi{$n=0$} \quad $E_y\propto\sin(m\pi x/a)$\quad $\Rightarrow$ \textbf{$m$ colonnes} de flèches verticales.\\[5pt]
+\hi{$m=0$} \quad $E_x\propto\sin(n\pi y/b)$\quad $\Rightarrow$ \textbf{$n$ rangées} de flèches horizontales.
+
+\capn{À un instant donné, le signe fixe le sens et la valeur absolue fixe la longueur. Les pointillés marquent les zéros.}
+\sub{2. Champ magnétique \quad / \quad regarde le guide de côté}
+À $t=0$, prends $u=x$, $q=m\pi/a$ si $y$ est fixé. Si $x$ est fixé, prends $u=y$, $q=n\pi/b$.
+\[
+ H_u=H_0\frac{\beta}{q}\sin(qu)\sin(\beta z),\qquad H_z=H_0\cos(qu)\cos(\beta z).
+\]
+La ligne suit les flèches. Sa pente est donc $H_z/H_u$. On sépare les variables et on intègre.
+\[
+\frac{dz}{du}=\frac q\beta\cot(qu)\cot(\beta z)
+\ \Rightarrow\ \beta\tan(\beta z)\,dz=q\cot(qu)\,du
+\ \Rightarrow\ \boxed{\sin(qu)\cos(\beta z)=C}.
+\]
+\begin{center}\begin{tikzpicture}
+\foreach \k in {1,2,3}{
+\begin{scope}[shift={({5.5*(\k-1)},0)}]
+\draw(0,0)rectangle(4.5,2.2);
+\foreach \i in {1,...,\k}{\foreach \j in {0,1}{\foreach \v in {.22,.55,.84}{
+\draw[thin] plot[domain=0:360,samples=45,variable=\t] ({4.5*(\i-.5+asin(sqrt(1-\v*\v)*cos(\t))/180)/\k},{1.1*(.5+\j+atan(sqrt(1-\v*\v)*sin(\t)/\v)/180)});}}}
+\node[below]at(2.25,0){$\TE_{\k0}$ ou $\TE_{0\k}$};
+\end{scope}}
+\draw[->](-.3,0)--(-.3,2.2)node[left]{$z$};
+\draw[->](15.5,0)--(16.1,0)node[right]{$u$};
+\end{tikzpicture}\end{center}
+\panel{\textbf{Pour reproduire le tracé}, dessine les courbes de niveau de $\sin(qu)\cos(2\pi z/\lambda_g)$. Une colonne de boucles par lobe, deux rangées par longueur d'onde guidée.}
+\newpage
+
+
+\head{EXERCICE 2 / DÉPHASAGE}{Que cachent les 288 degrés ?}
+\go{Un angle sur une distance}{Un tour vaut $360^\circ$}{Trouve la longueur\\d'un tour complet}
+\sub{1. Combien de tours sur 2 cm ?}
+Imagine une roue. Elle tourne de $288^\circ$ en avançant de 2 cm. Il lui manque encore $72^\circ$ pour finir son tour.
+\begin{center}
+\begin{tikzpicture}
+\draw[gray!45,line width=6pt](0,0)circle(1.55);
+\draw[line width=6pt,yellowmark](1.55,0)arc(0:288:1.55);
+\draw[->,thick](1.55,0)arc(0:288:1.55);
+\node at (0,0){\Large $288^\circ$};
+\draw[->](3,0)--(13,0)node[right]{$z$};
+\fill[yellowmark](3.5,-1.25)rectangle(10.7,1.25);\draw(3.5,0)--(11,0);
+\draw[thick]plot[domain=0:1,samples=80](3.5+9*\x,{cos(360*\x)});
+\foreach \x/\t in {3.5/0,10.7/2,12.5/{2,5}}{\draw[dashed](\x,1.25)--(\x,-1.25)node[below]{\t\ cm};}
+\draw[<->](3.5,1.45)--node[above]{un tour complet}(12.5,1.45);
+\end{tikzpicture}
+\end{center}
+\[
+ \frac{L}{\lambda_g}=\frac{288}{360}=0{,}8
+ \quad\Longrightarrow\quad \lambda_g=\frac{2}{0{,}8}=\hi{$2{,}5$ cm}.
+\]
+\sub{2. Pourquoi le sujet donne-t-il deux fréquences ?}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Donnée & Ce qu'elle décrit & Longueur associée\\\midrule
+$f=3$ GHz & L'onde dans le vide & $\lambda_0=c/f=10$ cm\\[4pt]
+$f_{c0}=9$ GHz & La géométrie du guide & $\lambda_c=c/f_{c0}=3{,}33\ldots$ cm\\[4pt]
+$288^\circ$ sur 2 cm & L'onde dans le guide rempli & $\lambda_g=2{,}5$ cm\\\bottomrule
+\end{tabular}
+\end{center}
+\sub{3. Quelle formule relie les trois longueurs ?}
+La relation de dispersion dit comment le matériau et les parois modifient la propagation.
+\[
+\underbrace{\beta^2}_{\text{guide}}=
+\varepsilon_r\underbrace{k_0^2}_{\text{vide}}-\underbrace{k_c^2}_{\text{parois}}
+\quad\xrightarrow{\ k=2\pi/\lambda\ }\quad
+\frac1{\lambda_g^2}=\frac{\varepsilon_r}{\lambda_0^2}-\frac1{\lambda_c^2}.
+\]
+On ajoute le terme de droite puis on multiplie par $\lambda_0^2$. Les unités s'annulent.
+\[
+\varepsilon_r=\left(\frac{\lambda_0}{\lambda_g}\right)^2+
+\left(\frac{f_{c0}}{f}\right)^2
+=\left(\frac{10}{2{,}5}\right)^2+\left(\frac{9}{3}\right)^2
+=16+9=\hi{\Large $25$}.
+\]
+\panel{\textbf{Vérification.} Avec le matériau, la coupure descend à $9/\sqrt{25}=1{,}8$ GHz. L'onde à 3 GHz passe bien. Dans le guide vide, elle resterait sous la coupure.}
+\vfill
+\capn{Comme dans le corrigé, $288^\circ$ est le déphasage total. On utilise $c\simeq3\times10^8$ m/s dans tout le TD.}
+\newpage
+\head{EXERCICES 3 ET 4 / GUIDE RECTANGULAIRE}{Quels modes passent ?}
+\go{Rectangle de côtés $a,b$}{Chaque paire $(m,n)$\\donne une coupure}{Le mode passe si $f>f_c$}
+\[
+ f_c=\frac{c}{2\sqrt{\varepsilon_r}}\sqrt{(m/a)^2+(n/b)^2}
+ \quad\Rightarrow\quad f_c\,\text{(GHz)}=\frac{150}{\sqrt{\varepsilon_r}}\sqrt{(m/a)^2+(n/b)^2}\quad\text{avec $a,b$ en mm.}
+\]
+\sub{Ex. 3 \quad / \quad Tous les TE à 15 GHz}
+$a=20$ mm, $b=10$ mm et $\sqrt{2{,}56}=1{,}6$. En sortant $1/10$ de la racine, on obtient
+\[
+ f_c=9{,}375\sqrt{(m/2)^2+n^2}<15
+ \quad\Longleftrightarrow\quad (m/2)^2+n^2<1{,}6^2.
+\]
+\begin{minipage}{.52\linewidth}
+\textbf{Calcul.} Fixe $n$ puis essaie les entiers $m$.
+
+$n=0$ \quad $m<3{,}2$ donc $1,2,3$.\\
+$n=1$ \quad $m<2\sqrt{1{,}56}$ donc $0,1,2$.\\
+$n\ge2$ \quad $n^2\ge4$ dépasse déjà $2{,}56$.
+
+\textbf{Graphique.} Place chaque point en $(m/2,n)$. Garde les points dans le quart de disque. L'origine $\TE_{00}$ est interdite.
+\end{minipage}\hfill
+\begin{minipage}{.45\linewidth}
+\begin{tikzpicture}[x=2.36cm,y=2.36cm,font=\small]
+\fill[yellowmark](0,0)--(1.6,0)arc(0:90:1.6)--cycle;
+\draw[thick](1.6,0)arc(0:90:1.6);
+\draw[->](0,0)--(2.2,0)node[right]{$m/2$};
+\draw[->](0,0)--(0,2.16)node[left]{$n$};
+\foreach \x in {0,.5,1,1.5,2}{\foreach \y in {0,1,2}{\draw[gray](\x,\y)circle(2pt);}}
+\foreach \x/\y/\t in {.5/0/10,1/0/20,1.5/0/30,0/1/01,.5/1/11,1/1/21}{\fill(\x,\y)circle(2.3pt)node[above right,inner sep=2pt]{\t};}
+\foreach \x/\t in {0/0,.5/{0,5},1/1,1.5/{1,5},2/2}{\node[below]at(\x,0){\t};}
+\node[left]at(0,1){1};\node[left]at(0,2){2};
+\end{tikzpicture}
+\end{minipage}
+\begin{center}
+\begin{tabular}{lrrrrrr}\toprule
+\hi{6 modes} & $\TE_{10}$ & $\TE_{20}$ & $\TE_{01}$ & $\TE_{11}$ & $\TE_{21}$ & $\TE_{30}$\\
+$f_c$ en GHz & 4,69 & 9,38 & 9,38 & 10,48 & 13,26 & 14,06\\\bottomrule
+\end{tabular}
+\end{center}
+\sub{Ex. 4 \quad / \quad Trois TM à 18 GHz}
+Dans l'air, $\varepsilon_r=1$. Convertis les côtés en mm. Pour $\TM_{11}$, par exemple,
+\[
+ f_c=150\sqrt{(1/22{,}3)^2+(1/10{,}2)^2}=16{,}17\ \text{GHz}.
+\]
+\begin{center}\begin{tikzpicture}[x=.39cm]
+\draw[->](0,0)--(34,0)node[right]{GHz};
+\draw[yellowmark,line width=6pt](0,0)--(18,0);
+\draw[thick](18,-.25)--(18,.45)node[above]{18};
+\foreach \x/\t in {16.17/{11},19.93/{21},30.17/{12}}{\fill(\x,0)circle(2pt)node[below=4pt,align=center]{$\TM_{\t}$\\\x};}
+\end{tikzpicture}\end{center}
+Seul $\TM_{11}$ passe parmi les trois. La coupure réduit $\beta$ par le facteur $D=\sqrt{1-(16{,}1712/18)^2}=0{,}4392$.
+\[
+ \beta=\frac{2\pi f}{c}D=165{,}57\ \text{rad/m},\qquad
+ \lambda_g=\frac{2\pi}{\beta}=\hi{$3{,}795$ cm},\qquad
+ v_\varphi=f\lambda_g=\hi{$6{,}83\times10^8$ m/s}.
+\]
+\panel{Une longueur d'onde par période donne $v_\varphi$. C'est la vitesse d'une crête. L'information se déplace plus lentement.}
+\newpage
+
+
+\head{EXERCICE 5 / GUIDE CIRCULAIRE À AIR}{Un seul mode TE à 10 GHz}
+\go{Section circulaire}{Lis la racine $u$ dans\\la table de Bessel}{Calcule $f_c=cu/(2\pi a)$}
+\begin{center}\begin{tikzpicture}
+\draw[thick](0,0)circle(1.48);
+\fill(0,0)circle(1.6pt);\draw[flow](0,0)--node[above]{$a$}(1.48,0);
+\node[below]at(0,-1.5){rayon};
+\node[align=left,text width=10.2cm]at(8,0){\textbf{Le cercle remplace les deux côtés du rectangle.}\\[6pt]
+La racine $u$ fixe le motif du champ. Plus elle est grande, plus la coupure est haute. Un rayon plus grand la fait baisser.\\[6pt]
+Avec $a$ en mm et $f_c$ en GHz, $c/(2\pi)$ devient $150/\pi\simeq47{,}746$.};
+\end{tikzpicture}\end{center}
+\panel{\centering Fréquence cherchée \quad $f_c=47{,}746\,u/a$\qquad Rayon seuil cherché \quad $a_c=47{,}746\,u/f$}
+\sub{1. Quel rayon laisse passer uniquement le premier TE ?}
+« Seuls des modes TE » signifie qu'on prend les zéros de $J'_m$. Les deux premiers sont $u'_{11}=1{,}8412$ et $u'_{21}=3{,}0542$. Le premier doit passer, le deuxième doit rester bloqué.
+\[
+ f_{c,11}<10<f_{c,21}
+ \quad\Rightarrow\quad
+ \frac{47{,}746\times1{,}8412}{10}<a<
+ \frac{47{,}746\times3{,}0542}{10}.
+\]
+\band{8,79}{14,58}{$\TE_{11}$ seul}{$a$ (mm)}
+\centerline{\hi{$8{,}79<a<14{,}58$ mm}\qquad soit environ $0{,}879<a<1{,}458$ cm.}
+\sub{2. Si $a=1$ cm, quand le premier mode passe-t-il ?}
+Cette fois, le rayon est connu. Remplace $a$ par 10 mm dans la formule de fréquence.
+\[
+ f_{c,11}=47{,}746\times1{,}8412/10=8{,}79\ \text{GHz}
+ \quad\Rightarrow\quad\hi{$f>8{,}79$ GHz}.
+\]
+\sub{3. Quand passe-t-il seul ?}
+Le deuxième TE démarre à $47{,}746\times3{,}0542/10=14{,}58$ GHz. Il faut s'arrêter avant.
+\band{8,79}{14,58}{bande monomode}{$f$ (GHz)}
+\centerline{\hi{$8{,}79<f<14{,}58$ GHz}\qquad Largeur $\simeq5{,}79$ GHz.}
+\vfill
+\panel{\textbf{Pourquoi éviter le deuxième mode ?} Deux modes peuvent arriver à des instants différents. En garder un seul évite cet étalement entre modes. Même seul, un mode reste dispersif près de sa coupure.}
+\capn{Le corrigé donne 0,86 cm en bas de plage. Avec sa racine 1,841, le calcul donne environ 0,88 cm.}
+\newpage
+\head{EXERCICE 6 / GUIDE CIRCULAIRE À AIR}{Faire passer toute la bande}
+\go{De 16 à 18 GHz}{Le premier doit passer\\dès 16 GHz}{Le suivant doit rester\\bloqué à 18 GHz}
+\sub{1. Pourquoi utiliser les deux extrémités ?}
+\begin{center}\begin{tikzpicture}
+\fill[yellowmark](5,-.4)rectangle(10,.4);
+\draw[->](0,0)--(15,0)node[right]{GHz};
+\foreach \x/\v in {5/16,10/18}{\draw[thick](\x,-.55)--(\x,.55)node[above]{\v};}
+\draw[flow](4.95,.17)--(1,.17)node[midway,above]{coupure du premier};
+\draw[flow](10.05,.17)--(14.2,.17)node[midway,above]{coupure du suivant};
+\node at(7.5,-.2){\small bande utile};
+\end{tikzpicture}\end{center}
+Le premier mode est $\TE_{11}$. Pour qu'il passe à 16 GHz, son rayon doit dépasser le seuil
+\[
+ a_{\min}=\frac{47{,}746\times1{,}8412}{16}=5{,}494\ \text{mm}.
+\]
+\textbf{Quel est le mode suivant ?} L'énoncé 6 ne précise pas « TE seuls ». Le corrigé garde cette hypothèse pour la première question. Voici les deux lectures.
+\begin{center}
+\begin{tabular}{llll}\toprule
+Modes autorisés & Suivant & Maximum en mm & Intervalle en mm\\\midrule
+TE et TM & $\TM_{01}$ & $47{,}746(2{,}4048)/18$ & \hi{$5{,}49<a<6{,}38$}\\[4pt]
+TE seuls & $\TE_{21}$ & $47{,}746(3{,}0542)/18$ & $5{,}49<a<8{,}10$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\begin{tikzpicture}[x=3.6cm]
+\foreach \y/\x/\t in {1/6.379/{TE et TM},0/8.102/{TE seuls}}{
+\node[left]at(5.28,\y){\t};
+\draw[gray!30](5.3,\y)--(8.35,\y);
+\draw[line width=5pt](5.494,\y)--(\x,\y);
+\foreach \p in {5.494,\x}{\draw[fill=white](\p,\y)circle(2.8pt);}}
+\draw[dashed,thick](6,-.35)--(6,1.35)node[above]{6 mm};
+\end{tikzpicture}\end{center}
+\sub{2. Avec 6 mm, quels modes passent à 35 GHz ?}
+On cherche plusieurs modes. Calcule une seule limite pour la racine, puis lis les deux tables.
+\[
+ f_c<35\quad\Longleftrightarrow\quad u<\frac{35\times6}{47{,}746}=4{,}398.
+\]
+\begin{center}
+\begin{tabular}{lrrrrrr}\toprule
+Mode & $\TE_{11}$ & $\TM_{01}$ & $\TE_{21}$ & $\TE_{01}$ & $\TM_{11}$ & $\TE_{31}$\\
+Racine & 1,841 & 2,405 & 3,054 & 3,832 & 3,832 & 4,201\\
+$f_c$ (GHz) & 14,65 & 19,14 & 24,30 & 30,49 & 30,49 & 33,43\\\bottomrule
+\end{tabular}
+\end{center}
+\panel{\hi{4 TE + 2 TM} \quad Deux modes partagent la coupure de 30,49 GHz. Compte les deux. À 16--18 GHz, seul le premier passe car $14{,}65<16<18<19{,}14$.}
+\vfill
+\capn{Pour la copie, écris ton hypothèse. Le corrigé indique 5,6 à 8,1 mm en TE seuls. La borne basse recalculée est 5,494 mm.}
+\newpage
+\head{EXERCICES 7 ET 8 / GUIDE CIRCULAIRE}{Quelle table faut-il ouvrir ?}
+\go{Lis les deux lettres}{TE $\to$ zéros de $J'_m$\\TM $\to$ zéros de $J_m$}{Premier indice = ligne $m$\\Second = rang $n$}
+\sub{Ex. 7 \quad / \quad Uniquement des modes TM}
+On suppose le guide rempli d'air comme dans le corrigé. Parmi les TM, la plus petite racine appartient à $\TM_{01}$. La suivante appartient à $\TM_{11}$.
+\begin{center}
+\begin{tabular}{lcc}\toprule
+Zéros de $J_m$ & première racine & deuxième racine\\\midrule
+$m=0$ & \hi{2,4048} & 5,5201\\
+$m=1$ & \hi{3,8317} & 7,0156\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{1. À 10 GHz, on cherche le rayon.} Comme dans l'exercice 5, impose $f_{c,01}<10<f_{c,11}$.
+\[
+ \frac{47{,}746\times2{,}4048}{10}<a<\frac{47{,}746\times3{,}8317}{10}
+ \quad\Rightarrow\quad\hi{$11{,}48<a<18{,}30$ mm}.
+\]
+\textbf{2. À rayon fixé, on cherche les fréquences.} Remplace $a$ par $1{,}5$ cm, soit 15 mm.
+\[
+ \frac{47{,}746\times2{,}4048}{15}<f<\frac{47{,}746\times3{,}8317}{15}.
+\]
+\band{7,65}{12,20}{$\TM_{01}$ seul}{$f$ (GHz)}
+La largeur vaut environ \hi{4,54 GHz} avec les valeurs non arrondies. Le mode $\TM_{01}$ continue à passer au-dessus de 12,20 GHz, accompagné d'autres modes.
+\par\vspace{4mm}\hrule\vspace{3mm}
+\sub{Ex. 8 \quad / \quad Faire passer $\TE_{03}$ à 60 GHz}
+\textbf{Où lire 03 ?} Le zéro désigne la ligne de $J'_0$. Le 3 désigne la troisième racine positive.
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Zéros de $J'_m$ & $n=1$ & $n=2$ & \hi{$n=3$}\\\midrule
+\hi{$m=0$} & 3,8317 & 7,0156 & \hi{\textbf{10,1735}}\\
+$m=1$ & 1,8412 & 5,3314 & 8,5363\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Pourquoi une seule borne ?} On veut que ce mode passe. Les autres peuvent passer aussi.
+\[
+ f>f_c \ \Longrightarrow\ 60>\frac{47{,}746\times10{,}1735}{a}
+ \ \Longrightarrow\ a>8{,}096\ \text{mm}\quad(\text{seuil arrondi}).
+\]
+\panel{\hi{Choisis 8,10 mm ou plus.} À la coupure exacte, $\beta=0$. Vérifie avec 8,10 mm, qui donne $f_c\simeq59{,}97$ GHz, juste sous 60 GHz.}
+\vfill
+\capn{Bornes arrondies pour la lecture.}
+\end{document}

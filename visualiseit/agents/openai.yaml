@@ -1,8 +1,8 @@
 interface:
   display_name: visualiseit
-  short_description: Visual LaTeX study sheets and step-by-step solutions
-  default_prompt: Use $visualiseit to turn this TD into a concise illustrated French
-    PDF explaining how to choose each formula.
+  short_description: Picture-first LaTeX revision sheets with graphs, diagrams and worked solutions
+  default_prompt: Use $visualiseit to turn this TD into a picture-first French PDF
+    with graphs, decision trees and annotated formulas, and almost no text.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

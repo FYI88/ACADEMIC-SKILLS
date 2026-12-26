@@ -1,0 +1,232 @@
+% =====================================================================
+%  visualiseit.sty  —  visual revision sheets (pdfLaTeX)
+%  Look: A4, 11pt Latin Modern, 28pt titles, thin rules, black linework,
+%        white paper. Colour only as FILLS: yellow result, blue given,
+%        rose trap, green check. Every colour reads in grayscale.
+%  Usage:  \documentclass[11pt,a4paper]{article}
+%          \usepackage{visualiseit}
+%          \vishead{LEFT HEADER}{RIGHT HEADER}{FOOTER}
+%  Catalogue of visuals: references/visual-catalog.md
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{visualiseit}[2026/12/26 v2.0 visual revision sheets]
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,xcolor,graphicx,geometry,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.misc,patterns}
+\IfFileExists{pgfplots.sty}{\RequirePackage{pgfplots}\pgfplotsset{compat=1.18}\usepgfplotslibrary{fillbetween}}{}
+\geometry{top=19mm,bottom=17mm,left=18mm,right=18mm}
+
+% ---------- palette (fills only; lines stay black) -------------------
+\definecolor{yellowmark}{HTML}{FFF1A0}  % result / decision
+\definecolor{givenblue}{HTML}{DDEBF7}   % given data / graph zone
+\definecolor{traprose}{HTML}{F8DEDE}    % trap / wrong
+\definecolor{checkgreen}{HTML}{DFF0DA}  % check / right
+\definecolor{linegray}{gray}{.78}
+\definecolor{softgray}{gray}{.96}
+\definecolor{muted}{gray}{.40}
+\colorlet{ink}{black}
+
+% ---------- page ------------------------------------------------------
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\vishead}[3]{%
+  \fancyhead[L]{\small\sffamily #1}\fancyhead[R]{\small\sffamily #2}%
+  \fancyfoot[L]{\small\sffamily #3}\fancyfoot[R]{\small\sffamily\thepage}}
+\vishead{COURS}{FICHE VISUELLE}{Révision}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={\,}}
+
+% ---------- text blocks ----------------------------------------------
+\newcommand{\hi}[1]{\colorbox{yellowmark}{\strut #1}}   % result
+\newcommand{\hig}[1]{\colorbox{givenblue}{\strut #1}}   % given
+\newcommand{\hit}[1]{\colorbox{traprose}{\strut #1}}    % trap
+\newcommand{\hic}[1]{\colorbox{checkgreen}{\strut #1}}  % check
+\newcommand{\head}[2]{\vspace*{1mm}{\sffamily\small\color{muted}#1}\par
+  {\fontsize{28}{32}\selectfont\bfseries #2}\par\vspace{1.4mm}\hrule\vspace{4mm}}
+\newcommand{\pg}[2]{\clearpage\head{#1}{#2}}           % new page = one question
+\newcommand{\sub}[1]{\par\vspace{1.5mm}{\large\bfseries #1}\par}
+\newcommand{\sous}[1]{\vfill\sub{#1}}
+\newcommand{\capn}[1]{{\small\color{muted}#1}\par}
+\newcommand{\panel}[1]{\par\noindent\fcolorbox{linegray}{softgray}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#1}}\par}
+\newcommand{\fin}[1]{\vfill\panel{#1}}
+\newcommand{\checkb}{\(\square\)}
+\newcommand{\ann}[2]{\underbrace{#1}_{\text{\scriptsize #2}}}   % annotated term (below)
+\newcommand{\annup}[2]{\overbrace{#1}^{\text{\scriptsize #2}}}  % annotated term (above)
+\newcommand{\fig}[1]{\begin{center}\begin{tikzpicture}[font=\small,>=Stealth]#1\end{tikzpicture}\end{center}}
+\newcommand{\tab}[2]{\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2\\\bottomrule\end{tabular*}\par}
+% side by side: visual left, two short lines right
+\newcommand{\beside}[2]{\par\noindent\begin{minipage}[c]{.55\linewidth}\centering #1\end{minipage}\hfill
+  \begin{minipage}[c]{.42\linewidth}#2\end{minipage}\par}
+
+% ---------- TikZ styles ----------------------------------------------
+\tikzset{>=Stealth,
+  diagram/.style={line width=.65pt},
+  flow/.style={-{Stealth[length=2.4mm]},line width=.7pt},
+  boxstep/.style={draw=black,rounded corners=2pt,inner sep=6pt,align=center,font=\small},
+  marked/.style={boxstep,fill=yellowmark},
+  given/.style={boxstep,fill=givenblue},
+  trap/.style={boxstep,fill=traprose},
+  ok/.style={boxstep,fill=checkgreen},
+  dstart/.style={boxstep,rounded rectangle,fill=givenblue},
+  ddec/.style={draw=black,diamond,aspect=2.2,inner sep=1.5pt,align=center,font=\small},
+  dend/.style={boxstep,fill=yellowmark},
+  tinylabel/.style={font=\scriptsize},
+  smalllabel/.style={font=\small},
+  axis/.style={->,line width=.6pt},
+  zone/.style={fill=givenblue},
+  dim/.style={<->,thin}}
+
+% ---------- PGFPlots look (tufte/journal, black ink) ------------------
+\ifdefined\pgfplotsset
+\pgfplotsset{
+  vis/.style={width=.62\linewidth,height=5cm,axis lines=left,
+    axis line style={-{Stealth[length=2mm]},line width=.6pt},
+    tick align=outside,tick style={line width=.4pt},
+    tick label style={font=\footnotesize},label style={font=\small},
+    every axis x label/.style={at={(ticklabel* cs:1)},anchor=north west},
+    every axis y label/.style={at={(ticklabel* cs:1)},anchor=south east},
+    legend style={draw=none,fill=none,font=\footnotesize},
+    enlargelimits=false,clip=false,samples=120},
+  vis wide/.style={vis,width=.95\linewidth},
+  vis small/.style={vis,width=7.6cm,height=4.6cm},
+  main/.style={black,line width=1pt,no marks},
+  alt/.style={black,densely dashed,line width=.8pt,no marks},
+  keypt/.style={only marks,mark=*,mark size=2.2pt,black}}
+\fi
+
+% ---------- composite visuals ----------------------------------------
+% \go{clue}{condition}{formula}  — at most once per page, never alone
+\newcommand{\go}[3]{\par\begin{center}\begin{tikzpicture}[font=\small]
+\node[given,text width=4.3cm](a){#1};
+\node[boxstep,text width=4.3cm,right=8mm of a](b){#2};
+\node[marked,text width=4.3cm,right=8mm of b](c){#3};
+\draw[flow](a)--(b);\draw[flow](b)--(c);
+\end{tikzpicture}\end{center}}
+
+% \band{lo}{hi}{label}{axis}{min}{max} — interval drawn to scale (dot decimals)
+\newcommand{\band}[6]{\begin{center}\begin{tikzpicture}
+\pgfmathsetmacro{\vLo}{15*((#1)-(#5))/((#6)-(#5))}
+\pgfmathsetmacro{\vHi}{15*((#2)-(#5))/((#6)-(#5))}
+\draw[->](0,0)--(15.6,0)node[right]{#4};
+\draw[yellowmark,line width=10pt](\vLo,0)--(\vHi,0);
+\draw[thick](\vLo,0)--(\vHi,0)node[midway,above=5pt]{\bfseries #3};
+\draw[thick](\vLo,.3)--(\vLo,-.3)node[below]{\pgfmathprintnumber{#1}};
+\draw[thick](\vHi,.3)--(\vHi,-.3)node[below]{\pgfmathprintnumber{#2}};
+\draw(0,.12)--(0,-.12)node[below,muted]{\pgfmathprintnumber{#5}};
+\end{tikzpicture}\end{center}}
+
+% \pctbars{label/percent, ...} — horizontal proportion bars (0–100)
+\newcommand{\pctbars}[1]{\begin{center}\begin{tikzpicture}[font=\small]
+\foreach \l/\p [count=\i] in {#1}{
+  \draw[fill=softgray](0,-\i*.7)rectangle(10,-\i*.7+.45);
+  \fill[yellowmark](0,-\i*.7)rectangle(\p/10,-\i*.7+.45);
+  \draw(0,-\i*.7)rectangle(10,-\i*.7+.45);
+  \node[left] at(0,-\i*.7+.225){\l};
+  \node[right] at(10.2,-\i*.7+.225){\pgfmathprintnumber{\p}\,\%};}
+\end{tikzpicture}\end{center}}
+
+% \unitchain{km/{\times10^3}, m/{\times10^3}, mm/} — conversion chain
+\newcommand{\unitchain}[1]{\begin{center}\begin{tikzpicture}[font=\small]
+\foreach \u/\o [count=\i] in {#1}{
+  \node[boxstep,minimum width=1.6cm](u\i) at(3.2*\i,0){$\mathrm{\u}$};
+  \if\relax\detokenize\expandafter{\o}\relax\else
+    \draw[flow](3.2*\i+.85,0)--node[above]{$\o$}(3.2*\i+2.35,0);\fi}
+\end{tikzpicture}\end{center}}
+
+% \beforeafter{state before}{change}{state after}
+\newcommand{\beforeafter}[3]{\begin{center}\begin{tikzpicture}[font=\small]
+\node[boxstep,text width=5cm](b){#1};
+\node[marked,text width=5cm,right=2.6cm of b](a){#3};
+\draw[flow](b)--node[above,align=center,text width=2.3cm]{#2}(a);
+\end{tikzpicture}\end{center}}
+
+% \trap{wrong}{right} — common mistake vs correct move
+\newcommand{\trap}[2]{\par\noindent
+\fcolorbox{black}{traprose}{\parbox[t]{\dimexpr.485\linewidth-2\fboxsep\relax}{\textbf{$\times$ Piège}\quad #1}}\hfill
+\fcolorbox{black}{checkgreen}{\parbox[t]{\dimexpr.485\linewidth-2\fboxsep\relax}{\textbf{\checkmark\ Bon réflexe}\quad #2}}\par}
+
+% \recall{question}{answer} — answer printed upside down
+\newcommand{\recall}[2]{\par\noindent\fcolorbox{linegray}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{?}\quad #1\hfill\rotatebox{180}{\small\color{muted}#2}}}\par}
+
+% \timeline{year/label, ...} — alternating labels on an axis
+\newcommand{\timeline}[1]{\begin{center}\begin{tikzpicture}[font=\small]
+\draw[->](0,0)--(15.8,0);
+\foreach \y/\t [count=\i] in {#1}{\xdef\tlN{\i}}
+\foreach \y/\t [count=\i] in {#1}{
+  \pgfmathsetmacro{\tx}{.8+(\i-1)*14.2/max(\tlN-1,1)}
+  \pgfmathsetmacro{\ts}{ifthenelse(mod(\i,2)==1,1,-1)}
+  \draw(\tx,0)--(\tx,.5*\ts);\fill(\tx,0)circle(2pt);
+  \node[align=center,text width=2.4cm] at(\tx,1.05*\ts){\textbf{\y}\\\t};}
+\end{tikzpicture}\end{center}}
+
+% \venn{A}{B}{part}  part = left | inter | right | union | leftonly
+\newcommand{\venn}[3]{\begin{tikzpicture}[font=\small]
+\def\vA{(0,0) circle(1.1)}\def\vB{(1.3,0) circle(1.1)}
+\def\vPart{#3}\def\vL{left}\def\vI{inter}\def\vR{right}\def\vU{union}\def\vO{leftonly}
+\ifx\vPart\vL\fill[yellowmark]\vA;\fi
+\ifx\vPart\vR\fill[yellowmark]\vB;\fi
+\ifx\vPart\vU\fill[yellowmark]\vA;\fill[yellowmark]\vB;\fi
+\ifx\vPart\vI\begin{scope}\clip\vA;\fill[yellowmark]\vB;\end{scope}\fi
+\ifx\vPart\vO\fill[yellowmark]\vA;\begin{scope}\clip\vA;\fill[white]\vB;\end{scope}\fi
+\draw\vA;\draw\vB;
+\node at(-.45,0){#1};\node at(1.75,0){#2};
+\end{tikzpicture}}
+
+% \layers{top, ..., bottom}{highlighted index} — stack (OSI, memory, …)
+\newcommand{\layers}[2]{\begin{tikzpicture}[font=\small]
+\foreach \l [count=\i] in {#1}{
+  \ifnum\i=#2\relax\def\lf{yellowmark}\else\def\lf{white}\fi
+  \draw[fill=\lf](0,-.62*\i)rectangle(4.2,-.62*\i+.5);
+  \node at(2.1,-.62*\i+.25){\l};
+  \node[left,muted,font=\scriptsize] at(0,-.62*\i+.25){\i};}
+\end{tikzpicture}}
+
+% \iconarray{total}{columns}{k selected} — counts and proportions
+\newcommand{\iconarray}[3]{\begin{tikzpicture}[x=.42cm,y=.55cm]
+\foreach \n in {1,...,#1}{
+  \pgfmathtruncatemacro{\c}{mod(\n-1,#2)}\pgfmathtruncatemacro{\r}{(\n-1)/#2}
+  \ifnum\n>#3\relax\def\icf{white}\else\def\icf{yellowmark}\fi
+  \begin{scope}[shift={(\c,-\r)}]
+  \draw[fill=\icf,line width=.35pt](0,.33)circle(.11);
+  \draw[fill=\icf,line width=.35pt](-.16,0)--(-.16,.12)arc(180:0:.16)--(.16,0)--cycle;
+  \end{scope}}
+\end{tikzpicture}}
+
+% hand-inked student figure (from the sampling canvases)
+% \student{x}{y}{colour}{variant 0..3}
+\newcommand{\student}[4]{%
+\begin{scope}[shift={(#1,#2)},x=1cm,y=1cm,line join=round,line cap=round]
+\pgfmathtruncatemacro{\variant}{mod(#4,4)}
+\draw[black!22,line width=.18pt] (-.115,-.008)--(.125,-.008);
+\filldraw[fill=#3!32,draw=#3,line width=.25pt] (-.066,.25)--(-.082,.075)--(-.11,.028)--(-.015,.028)--(.015,.16)--(.045,.028)--(.125,.028)--(.093,.075)--(.068,.25)--cycle;
+\filldraw[draw=#3,fill=#3!60,line width=.31pt] (-.05,.43) .. controls(-.10,.42)and(-.144,.40)..(-.155,.36)--(-.12,.235)--(-.073,.25)--(-.071,.205)--(.071,.205)--(.085,.265)--(.13,.24)--(.155,.36).. controls(.145,.402)and(.086,.42)..(.047,.43)--cycle;
+\ifnum\variant=1 \draw[#3,line width=.29pt] (0,.413)--(0,.22);\fi
+\ifnum\variant=2 \draw[#3,line width=.23pt] (-.063,.41)--(-.04,.34)--(.04,.34)--(.068,.41);\fi
+\filldraw[draw=#3,fill=white,line width=.25pt] (-.021,.43)--(-.021,.465)--(.021,.465)--(.021,.43)..controls(.014,.412)and(-.014,.412)..cycle;
+\filldraw[fill=white,draw=#3,line width=.28pt] (-.058,.508)..controls(-.057,.58)and(.057,.58)..(.058,.508)..controls(.052,.46)and(-.052,.46)..cycle;
+\ifodd\variant \fill[#3] (-.06,.52)..controls(-.08,.60)and(.055,.60)..(.063,.53)--(.043,.515)--(.015,.545)--(-.05,.525)--cycle;
+\else \draw[#3,line width=.58pt] (-.053,.526)..controls(-.065,.586)and(.057,.586)..(.058,.527);\fi
+\end{scope}}
+
+% ---------- inline mini-visuals (use inside tables and sentences) -----
+% \mbar{percent}      proportion bar
+\newcommand{\mbar}[1]{\tikz[baseline=-.6ex,x=.25mm,y=1mm]{\fill[softgray](0,-1.1)rectangle(100,1.1);\fill[yellowmark](0,-1.1)rectangle(#1,1.1);\draw[line width=.3pt](0,-1.1)rectangle(100,1.1);}}
+% \mspark{(0,1)(1,3)(2,2)...}  trend (x 0..7, y -4..4)
+\newcommand{\mspark}[1]{\tikz[baseline=-.6ex,x=2.4mm,y=.6mm]{\path(0,-4)rectangle(7,4);\draw[black!30](0,0)--(7,0);\draw[line width=.8pt,line join=round]plot coordinates{#1};}}
+% \mdelta{value}      signed bar, -30..30
+\newcommand{\mdelta}[1]{\tikz[baseline=-.6ex,x=.4mm,y=1mm]{\path(-30,0)--(30,0);\draw[black!40](0,-1.8)--(0,1.8);\ifdim#1pt<0pt\fill[traprose]\else\fill[checkgreen]\fi(0,-1)rectangle(#1,1);\draw[line width=.3pt](0,-1)rectangle(#1,1);}}
+% \mrange{lo}{value}{hi}  interval with marked value, 0..100
+\newcommand{\mrange}[3]{\tikz[baseline=-.6ex,x=.3mm,y=1mm]{\draw[black!30](0,0)--(100,0);\draw[thick](#1,-1)--(#1,1)(#1,0)--(#3,0)(#3,-1)--(#3,1);\fill(#2,0)circle(1.1mm);}}
+% \mring{percent}     ring gauge
+\newcommand{\mring}[1]{\tikz[baseline=-.6ex]{\draw[softgray,line width=2.4pt](0,0)circle(1.6mm);\draw[black,line width=2.4pt](90:1.6mm)arc(90:{90-3.6*#1}:1.6mm);}}
+% \mno{n}             numbered step disc
+\newcommand{\mno}[1]{\tikz[baseline=(b.base)]\node[circle,fill=black,text=white,font=\sffamily\scriptsize\bfseries,inner sep=1.6pt](b){#1};}
+% \mdots{k}           k of 5 (difficulty, frequency in exams)
+\newcommand{\mdots}[1]{\tikz[baseline=-.6ex]{\foreach \i in {1,...,5}{\ifnum\i>#1\draw[black!45]\else\fill\fi(\i*.32,0)circle(.9mm);}}}
+\endinput

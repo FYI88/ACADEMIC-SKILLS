@@ -1,33 +1,65 @@
 ---
 name: visualiseit
-description: Turn course notes, engineering problems, TDs and professor corrections into concise illustrated revision sheets, worked solutions and exam practice. Use for Guidong-style LaTeX PDFs, visual ELI10 explanations, or teaching how and why to choose formulas with minimal reading.
+description: Turn course notes, TDs, exams and professor corrections into picture-first LaTeX revision PDFs — graphs, diagrams, decision trees, annotated formulas — with almost no reading. Use for visual study sheets, illustrated worked solutions, CC blancs, ELI10 explanations of how and why to choose a formula, in any academic subject. French by default.
 ---
 
 # visualiseit
 
-Default to French for study materials. Follow explicit language, format and scope requests. For a quick chat question use one simple visual or example inline. For study documents deliver the compiled PDF and editable LaTeX by default.
+The student has little time and hates reading. **The picture carries the explanation; text only labels it.** Default to French, A4 PDF + editable LaTeX. For a quick chat question, give one small visual or worked example inline instead.
 
-## Read the problem
+## Files
 
-- Map every requested exercise and subquestion to its source. Inspect rendered pages wherever extraction garbles indices, signs, units or diagrams. Match the professor's notation and numbering.
-- Identify what is given, what is sought and what the student must recognize even when formulas are provided. Separate facts from assumptions. Ask only for essential missing inputs that prevent a useful answer.
-- For a fiche, group by the question each method answers. For a TD, keep problem order and solve each part. For a CC blanc, match the provided exams' difficulty, duration and permitted aids, label new questions as practice and keep the worked correction separate unless requested together.
+- `assets/visualiseit.sty` — the look and every macro. `assets/visualiseit.tex` — starter page. `assets/gallery.tex` — every visual, compiled.
+- `references/visual-catalog.md` — question → visual lookup with copyable TikZ/PGFPlots code. **Read it before planning.**
+- `references/examples/` — the quality bar: `example-optical-fibres.tex` (16 pages), `example-waveguides.tex` (6 pages), `sampling/` (pictogram canvases). Open at least one before writing.
+- `scripts/check_density.py` — flags pages that are text-heavy.
 
-## Teach through the picture
+## 1. Read the source
 
-1. Title the section with a short concrete question. Show a three-step path from clue to applicable condition to formula or action. Explain why the condition matters.
-2. Draw the mechanism before calculating. Use an annotated cross-section for geometry, a timeline for phase, a threshold axis for bands, or a decision tree for competing formulas. Label variables at their point of use. Show what changes when one input changes.
-3. Use beginner-friendly sentences with precise engineering notation. Define unfamiliar symbols once. Show symbolic relation, necessary rearrangement, unit conversion, substitution and result. Keep the reasoning step a beginner might miss. Skip repetitive arithmetic using a small table.
-4. End with a check or a trap and a short recall question when useful. Prefer a test the student can perform, such as recovering the input by reversing the formula. Avoid long introductions, repeated summaries and fixed headings that add no information.
+- Map every exercise and subquestion to its source. Render pages where extraction garbles indices, signs, units or figures. Keep the professor's notation and numbering.
+- Note what is given, what is sought, and the keyword that tells the student which method applies.
+- Fiche → group by the question each method answers. TD → keep problem order. CC blanc → match difficulty and duration, keep the correction separate.
 
-## Typeset
+## 2. Storyboard before any LaTeX
 
-Copy assets/visualiseit.tex into the task workspace. Replace the example, running headers and footer. Preserve A4, 11 pt Latin Modern, 28 pt serif titles, thin rules, booktabs, white paper and black linework. Use pale gray for checks and #FFF1A0 sparingly for decisions or final results. Keep printouts readable in grayscale.
+Write a short plan: one line per page = `title question | visual 1 | visual 2 | result`. Choose visuals from `visual-catalog.md` by the question the student asks. Each page answers ONE question (`\pg{KICKER}{Question concrète ?}`).
 
-Use \head for the question, \go for three short boxes, \sub for steps, \hi for brief results and \panel for checks. Use \band only for schematic intervals. Compute plotted positions from data for scaled graphs. Draw original vector diagrams with TikZ, adding PGFPlots for quantitative plots when available. Keep captions adjacent. Split crowded sections before shrinking type.
+Cover the 10 teaching questions **as visual slots, not paragraphs**:
 
-## Verify
+| Question | Slot |
+|---|---|
+| What is asked? | page title as a question + `\hig{}` on the given data |
+| What is physically / logically happening? | mechanism drawing (cross-section, rays, flow, layers, trace) |
+| Which keywords identify it? | trigger table `Indice → premier calcul` (once per chapter) |
+| Which formula? | decision tree, or `\go` |
+| Why does it apply? | the condition drawn: `\band`, threshold axis, lattice region |
+| What is each variable? | `\ann{}{}` annotated formula |
+| How to substitute? | display math: symbolic → rearranged → units → numbers → `\hi{result}` |
+| How to verify? | `\fin{}` panel with an inverse check, or a key point on a graph |
+| Which mistakes? | `\trap{wrong}{right}` |
+| How to recognise it in an exam? | `\recall{question}{answer}` or a final recap page |
 
-Recalculate values independently with unrounded intermediates. Check dimensions, boundary cases, signs and any alternative interpretation that changes the answer. Explain discrepancies with a supplied correction briefly and show the assumption behind each result. Check all requested parts and score totals.
+## 3. Text budget (hard rules)
 
-Compile with pdfLaTeX using halt-on-error. Inspect the log for overflow and missing symbols. Render every page with pdftoppm or equivalent, check labels, arrows, clipping, whitespace and page breaks, then fix and rerender. Ensure the delivered source compiles without private paths and include any dependencies. Report any unresolved limitation accurately.
+- **≥ 2 visuals per page.** Tables count; `\go` alone does not.
+- **`\go` at most once per page**, never the only visual. It is a signpost, not an explanation.
+- **≤ 2 short sentences (≤ 15 words each) between two visuals.** Prefer `\beside{visual}{2–3 short lines}`.
+- **If an explanation exceeds 3 lines, draw it** (graph, before/after, table, arrows) instead.
+- Labels go on the drawing at their point of use. Define a symbol once, on the picture.
+- No introductions, no recaps of what was just shown, no fixed headings that add nothing.
+- Inside tables, show values with mini-visuals (`\mbar`, `\mdelta`, `\mspark`, …) rather than words.
+
+## 4. Typeset
+
+- Copy `assets/visualiseit.sty` and `assets/visualiseit.tex` into the task folder. Set `\vishead{LEFT}{RIGHT}{FOOTER}`. Keep A4, 11 pt Latin Modern, 28 pt titles, thin rules, booktabs, white paper, black linework.
+- Colour = fills only: `yellowmark` result/decision, `givenblue` given data and graph zones, `traprose` traps, `checkgreen` checks. Use sparingly; every page must read in grayscale.
+- Draw original, mathematically accurate figures: compute plotted positions from the data (`\pgfmathsetmacro`, PGFPlots `vis` styles). One idea per visual. Split a crowded page rather than shrinking type.
+- Put a running check or trap at the bottom of the page with `\fin{}`.
+
+## 5. Verify
+
+1. Recompute every value independently with unrounded intermediates. Check units, signs, limit cases and alternative readings. If the professor's correction differs, say so briefly in a `\capn{}` and show the assumption.
+2. `python scripts/check_density.py sheet.tex` — fix every FAIL by replacing prose with a visual.
+3. `pdflatex -interaction=nonstopmode -halt-on-error sheet.tex`; read the log for errors, overfull boxes, missing glyphs.
+4. Render every page (`pdftoppm -r 80 -png sheet.pdf p`) and look: labels overlapping, arrows clipped, empty half-pages, text walls. Fix and re-render.
+5. Deliver the PDF and the `.tex` + `visualiseit.sty`; no private paths. Report any unresolved limitation.

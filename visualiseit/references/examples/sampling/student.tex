@@ -1,0 +1,44 @@
+% Miniature hand-inked figures: one unit is standing height.
+% #1 x, #2 y (feet), #3 ink, #4 variation
+\newcommand{\student}[4]{%
+\begin{scope}[shift={(#1,#2)},x=1cm,y=1cm,line join=round,line cap=round]
+\pgfmathtruncatemacro{\variant}{mod(#4,4)}
+% grounding stroke
+\draw[black!22,line width=.18pt] (-.115,-.008)--(.125,-.008);
+% shoes and trousers
+\filldraw[fill=#3!32,draw=#3,line width=.25pt] (-.066,.25)--(-.082,.075)--(-.11,.028)--(-.015,.028)--(.015,.16)--(.045,.028)--(.125,.028)--(.093,.075)--(.068,.25)--cycle;
+\draw[#3,line width=.26pt] (-.085,.025)--(-.013,.025) (.047,.025)--(.131,.025);
+% torso, shoulders, jacket
+\filldraw[draw=#3,fill=#3!60,line width=.31pt] (-.05,.43) .. controls(-.10,.42)and(-.144,.40)..(-.155,.36)--(-.12,.235)--(-.073,.25)--(-.071,.205)--(.071,.205)--(.085,.265)--(.13,.24)--(.155,.36).. controls(.145,.402)and(.086,.42)..(.047,.43)--cycle;
+\ifnum\variant=0
+ \draw[#3,line width=.25pt] (-.075,.409)--(-.042,.36)--(-.06,.23) (.073,.409)--(.042,.36)--(.055,.23);
+ \draw[#3!75,line width=.19pt] (-.04,.30)--(.03,.30);
+\else\ifnum\variant=1
+ \draw[#3,line width=.29pt] (0,.413)--(0,.22) (-.06,.275)--(-.024,.275);
+ \filldraw[draw=#3,fill=#3!35,line width=.22pt] (.096,.36)--(.153,.38)--(.171,.27)--(.113,.257)--cycle;
+\else\ifnum\variant=2
+ \draw[#3,line width=.23pt] (-.063,.41)--(-.04,.34)--(.04,.34)--(.068,.41);
+ \draw[#3,line width=.2pt] (-.06,.26)--(.065,.26) (-.06,.282)--(.06,.282);
+\else
+ \filldraw[draw=#3,fill=white,line width=.23pt] (-.12,.30)--(-.035,.32)--(-.018,.22)--(-.104,.20)--cycle;
+ \draw[#3,line width=.17pt] (-.099,.294)--(-.05,.306) (-.095,.278)--(-.045,.291);
+\fi\fi\fi
+% neck and face
+\filldraw[draw=#3,fill=white,line width=.25pt] (-.021,.43)--(-.021,.465)--(.021,.465)--(.021,.43)..controls(.014,.412)and(-.014,.412)..cycle;
+\filldraw[fill=white,draw=#3,line width=.28pt] (-.058,.508)..controls(-.057,.58)and(.057,.58)..(.058,.508)..controls(.052,.46)and(-.052,.46)..cycle;
+\ifodd\variant
+ \fill[#3] (-.06,.52)..controls(-.08,.60)and(.055,.60)..(.063,.53)--(.043,.515)--(.015,.545)--(-.05,.525)--cycle;
+\else
+ \draw[#3,line width=.58pt] (-.053,.526)..controls(-.065,.586)and(.057,.586)..(.058,.527);
+\fi
+\fill[#3] (-.02,.514) circle (.0045) (.02,.514) circle (.0045);
+\draw[#3,line width=.13pt] (-.014,.488)..controls(0,.484)and(.009,.485)..(.017,.489);
+\end{scope}}
+% Seated student viewed from above and slightly in front.
+\newcommand{\seat}[3]{\begin{scope}[shift={(#1,#2)},line join=round,line cap=round]
+\filldraw[draw=black!37,fill=black!4,line width=.18pt,rounded corners=.35pt] (-.106,-.092) rectangle (.106,.063);
+\filldraw[fill=#3!78,draw=#3,line width=.24pt] (-.071,-.057)..controls(-.075,.015)and(.075,.015)..(.071,-.057)--cycle;
+\filldraw[fill=white,draw=#3,line width=.22pt] (0,.043) circle (.037);
+\draw[#3,line width=.42pt] (-.033,.053)..controls(-.036,.089)and(.036,.089)..(.033,.053);
+\draw[black!38,line width=.17pt] (-.092,-.065)--(.092,-.065);
+\end{scope}}

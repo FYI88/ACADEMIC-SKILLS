@@ -1,0 +1,142 @@
+% visualiseit — gallery of every visual recipe. Compile: pdflatex gallery.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{visualiseit}
+\vishead{GALERIE}{VISUALISEIT}{Catalogue des visuels}
+\begin{document}
+
+% =====================================================================
+\head{01 / FORMULE ET GRAPHE}{Que devient $x$ si $t$ double ?}
+\sub{Formule annotée \quad / \quad une flèche par variable}
+\[
+ \ann{x}{position (m)} = \ann{x_0}{départ (m)} + \ann{v}{vitesse (m/s)}\,\ann{t}{temps (s)}
+ + \tfrac12\,\ann{a}{accélération}\,t^2
+\]
+\sub{Graphe PGFPlots \quad / \quad le point clé est marqué}
+\beside{\begin{tikzpicture}
+\begin{axis}[vis small,xlabel=$t$ (s),ylabel=$x$ (m),xmin=0,xmax=4.4,ymin=0,ymax=20]
+\addplot[fill=givenblue,draw=none,domain=2:4] {x^2} \closedcycle;
+\addplot[main,domain=0:4] {x^2};
+\addplot[alt,domain=0:4] {2*x};
+\addplot[keypt] coordinates {(2,4)(4,16)};
+\node[right=2pt] at (axis cs:2,4){$(2;4)$};
+\node[above left] at (axis cs:4,16){$(4;16)$};
+\end{axis}\end{tikzpicture}}
+{\hig{$a=2$, $v=0$} \quad trait plein.\\[4pt]
+$t\times2\Rightarrow x\times4$.\\[4pt]
+\hi{$x\propto t^2$}}
+\sub{Avant / après}
+\beforeafter{$t=2$ s\\$x=4$ m}{$t\times2$}{$t=4$ s\\$x=16$ m \quad($\times4$)}
+\sub{Intervalle à l'échelle}
+\band{8.79}{14.58}{monomode}{$f$ (GHz)}{0}{20}
+\trap{$t\times2\Rightarrow x\times2$ : faux si $a\neq0$.}{Regarde la puissance de $t$ : $t^2$ donne $\times4$.}
+\vspace{2mm}
+\recall{Si $t$ triple, $x$ est multiplié par ?}{9}
+
+% =====================================================================
+\pg{02 / COMPARER}{Combien en reste-t-il ?}
+\sub{Barres de proportion}
+\pctbars{0 dB/100,3 dB/50.1,6 dB/25.1,10 dB/10}
+\sub{Tableau avec mini-visuels \quad / \quad la valeur se voit}
+\tab{lcccc}{Méthode & Coût & Tendance & Écart & Fréquence au CC\\\midrule
+Aléatoire simple & \mbar{30} & \mspark{(0,-2)(1,-1)(2,0)(3,1)(4,1)(5,2)(6,3)(7,3)} & \mdelta{12} & \mdots{4}\\
+Stratifié & \mbar{65} & \mspark{(0,1)(1,2)(2,1)(3,2)(4,3)(5,2)(6,3)(7,4)} & \mdelta{20} & \mdots{3}\\
+En grappes & \mbar{15} & \mspark{(0,3)(1,2)(2,1)(3,0)(4,-1)(5,-1)(6,-2)(7,-3)} & \mdelta{-18} & \mdots{2}}
+\vspace{1mm}
+Intervalle \mrange{20}{55}{80} \quad Jauge \mring{72} \quad Étapes \mno{1}\,\mno{2}\,\mno{3}
+\sub{Pictogrammes \quad / \quad $n=12$ sur $N=40$}
+\beside{\iconarray{40}{10}{12}}{\hi{$p=12/40=0{,}3$}\\[4pt]Une figure = une personne.}
+\sub{Somme signée \quad / \quad les contributions se compensent}
+\fig{
+\draw[->](0,0)--(14,0)node[right]{$D$};
+\foreach \x/\l in {0/0,6/20,12/40}\draw(\x,.12)--(\x,-.12)node[below]{$\l$};
+\draw[flow](0,2.2)--(12.4,2.2)node[midway,above]{matériau $+41{,}3$};
+\draw[dashed](12.4,2.2)--(12.4,1.4);
+\draw[flow](12.4,1.4)--(11.34,1.4)node[left]{guide $-3{,}5$};
+\fill[yellowmark](0,.45)rectangle(11.34,.75);
+\draw[flow,line width=1.4pt](0,.6)--(11.34,.6)node[midway,above=2pt]{total $+37{,}8$};}
+\sub{Deux lectures \quad / \quad barres d'intervalles}
+\fig{\begin{scope}[x=3.6cm]
+\foreach \y/\x/\t in {1/6.379/{TE et TM},0/8.102/{TE seuls}}{
+\node[left]at(5.28,\y){\t};\draw[gray!30](5.3,\y)--(8.35,\y);
+\draw[line width=5pt](5.494,\y)--(\x,\y);
+\foreach \p in {5.494,\x}{\draw[fill=white](\p,\y)circle(2.8pt);}}
+\draw[dashed,thick](6,-.35)--(6,1.35)node[above]{6 mm};\end{scope}}
+
+% =====================================================================
+\pg{03 / CHOISIR}{Quelle formule utiliser ?}
+\sub{Arbre de décision}
+\fig{
+\node[dstart](s) at(0,0){Énoncé};
+\node[ddec](q1) at(0,-1.7){Vitesse\\constante ?};
+\node[dend](f1) at(-4.5,-3.6){$x=x_0+vt$};
+\node[ddec](q2) at(3.5,-3.6){Temps\\connu ?};
+\node[dend](f2) at(1,-5.6){$x=x_0+v_0t+\tfrac12at^2$};
+\node[dend](f3) at(6,-5.6){$v^2=v_0^2+2a\,\Delta x$};
+\draw[flow](s)--(q1);
+\draw[flow](q1)-|node[pos=.25,above]{oui}(f1);
+\draw[flow](q1)-|node[pos=.25,above]{non}(q2);
+\draw[flow](q2)-|node[pos=.25,above]{oui}(f2);
+\draw[flow](q2)-|node[pos=.25,above]{non}(f3);}
+\sub{Chaîne d'unités}
+\unitchain{km/{\times10^3}, m/{\times10^3}, mm/{\times10^3}, \mu m/}
+\sub{Frise}
+\timeline{1794/Chappe,1837/Morse,1896/Marconi,1960/Laser,1970/Fibre,1990/WDM}
+\sub{Jointures SQL \quad / \quad la zone jaune est renvoyée}
+\begin{center}
+\begin{tabular}{cccc}
+\venn{A}{B}{inter} & \venn{A}{B}{left} & \venn{A}{B}{union} & \venn{A}{B}{leftonly}\\
+\texttt{INNER JOIN} & \texttt{LEFT JOIN} & \texttt{FULL JOIN} & \texttt{LEFT \dots\ IS NULL}
+\end{tabular}
+\end{center}
+\sub{Pile de couches \quad / \quad trace d'algorithme}
+\beside{\layers{Application,Transport,Réseau,Liaison,Physique}{3}}
+{\begin{tabular}{cccc}\toprule
+Tour & $i$ & $s$ & Test\\\midrule
+1 & 1 & 1 & $1<4$\\
+2 & 2 & \hi{3} & $2<4$\\
+3 & 3 & \hi{6} & $3<4$\\
+4 & 4 & \hi{10} & stop\\\bottomrule
+\end{tabular}}
+
+% =====================================================================
+\pg{04 / DESSINER LE MÉCANISME}{Que se passe-t-il physiquement ?}
+\sub{Coupe annotée \quad / \quad rayons et angles}
+\fig{
+\begin{scope}[shift={(-5.2,0)}]
+\foreach \r/\c in {1.9/black!18,1.55/white,.78/yellowmark}\draw[fill=\c](0,0)circle(\r);
+\draw[->](0,0)--(.78,0)node[midway,above]{$a$};
+\foreach \y/\t/\u in {1.75/1.6/{Revêtement},1.1/.6/{Gaine $n_2$},.55/-.4/{Cœur $n_1>n_2$}}{\draw(.22,\y)--(2.3,\t)node[right]{\u};}
+\end{scope}
+\begin{scope}[shift={(4.2,0)},scale=.8]
+\fill[softgray](-4,0)rectangle(4,-2.6);
+\draw(-4,0)--(4,0);\draw[dashed](0,-2.6)--(0,2.8)node[above]{normale};
+\draw[flow](-3,2.4)--(0,0);\draw[flow](0,0)--(1.5,-2.3);
+\draw(0,1.2)arc(90:141:1.2);\node at(-.55,1.5){$i$};
+\draw(0,-1.2)arc(-90:-57:1.2);\node at(.45,-1.55){$r$};
+\node at(-3,.5){air};\node at(-3,-.6){verre};
+\end{scope}}
+\sub{Roue de phase + onde}
+\fig{
+\draw[gray!45,line width=6pt](0,0)circle(1.4);
+\draw[line width=6pt,yellowmark](1.4,0)arc(0:288:1.4);
+\draw[->,thick](1.4,0)arc(0:288:1.4);
+\node at(0,0){\Large $288^\circ$};
+\draw[->](2.6,0)--(13,0)node[right]{$z$};
+\fill[yellowmark](3,-1.1)rectangle(10.2,1.1);
+\draw[thick]plot[domain=0:1,samples=80](3+9*\x,{cos(360*\x)});
+\foreach \x/\t in {3/0,10.2/2,12/{2,5}}{\draw[dashed](\x,1.1)--(\x,-1.1)node[below]{\t\ cm};}}
+\sub{Réseau de points \quad / \quad impulsions qui se chevauchent}
+\beside{\begin{tikzpicture}[x=1.7cm,y=1.7cm,font=\small]
+\fill[yellowmark](0,0)--(1.6,0)arc(0:90:1.6)--cycle;\draw[thick](1.6,0)arc(0:90:1.6);
+\draw[->](0,0)--(2.2,0)node[right]{$m/2$};\draw[->](0,0)--(0,2.1)node[left]{$n$};
+\foreach \x in {0,.5,1,1.5,2}{\foreach \y in {0,1,2}{\draw[gray](\x,\y)circle(1.6pt);}}
+\foreach \x/\y in {.5/0,1/0,1.5/0,0/1,.5/1,1/1}{\fill(\x,\y)circle(2pt);}
+\end{tikzpicture}}
+{\begin{tikzpicture}[font=\small,x=.85cm]
+\draw[->](0,0)--(7,0)node[right]{$t$};
+\foreach \z in {1.5,3.5,5.5}{\draw[densely dashed,gray](\z,0)--(\z,1.3);
+\draw[domain=-1.4:1.4,samples=60,variable=\u]plot({\z+\u},{1.1*exp(-2*\u*\u)});}
+\draw[<->](1.5,1.5)--(3.5,1.5)node[midway,above]{$T_B$};
+\end{tikzpicture}}
+\fin{\textbf{Règle}\quad Un visuel = une idée. Le texte tient en deux phrases courtes à côté du dessin.}
+\end{document}

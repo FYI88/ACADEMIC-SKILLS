@@ -1,0 +1,551 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,xcolor,geometry,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\geometry{top=19mm,bottom=17mm,left=18mm,right=18mm}
+\definecolor{yellowmark}{HTML}{FFF1A0}
+\definecolor{linegray}{gray}{.78}
+\definecolor{softgray}{gray}{.96}
+\definecolor{muted}{gray}{.40}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily COURS}
+\fancyhead[R]{\small\sffamily FIBRES OPTIQUES}
+\fancyfoot[L]{\small\sffamily Propagation guidée}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\TE}{\mathrm{TE}}
+\newcommand{\TM}{\mathrm{TM}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Hh}{\mathbf H}
+\newcommand{\E}{\mathbf E}
+\newcommand{\hi}[1]{\colorbox{yellowmark}{\strut #1}}
+\newcommand{\head}[2]{\vspace*{1mm}{\sffamily\small\color{muted}#1}\par{\fontsize{28}{32}\selectfont\bfseries #2}\par\vspace{1.4mm}\hrule\vspace{4mm}}
+\newcommand{\sub}[1]{\par\vspace{1.5mm}{\large\bfseries #1}\par}
+\newcommand{\capn}[1]{{\small\color{muted}#1}}
+\newcommand{\panel}[1]{\par\noindent\fcolorbox{linegray}{softgray}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#1}}\par}
+\newcommand{\linegap}{\vspace{3mm}}
+\newcommand{\checkb}{\(\square\)}
+\tikzset{>=Stealth,diagram/.style={line width=.65pt},flow/.style={-{Stealth[length=2.4mm]},line width=.7pt},boxstep/.style={draw=black,rounded corners=2pt,inner sep=6pt,align=center,font=\small},marked/.style={boxstep,fill=yellowmark},tinylabel/.style={font=\scriptsize},smalllabel/.style={font=\small},axis/.style={->,line width=.6pt}}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+
+\newcommand{\go}[3]{\par\begin{center}\begin{tikzpicture}[font=\small]
+\node[boxstep,text width=4.3cm](a){#1};
+\node[boxstep,text width=4.3cm,right=8mm of a](b){#2};
+\node[marked,text width=4.3cm,right=8mm of b](c){#3};
+\draw[flow](a)--(b);\draw[flow](b)--(c);
+\end{tikzpicture}\end{center}}
+\newcommand{\band}[4]{\begin{center}\begin{tikzpicture}
+\draw[->](0,0)--(15,0)node[right]{#4};
+\draw[yellowmark,line width=10pt](4,0)--(10,0);
+\draw[thick](4,0)--(10,0)node[midway,above=4pt]{\bfseries #3};
+\foreach \x/\v in {4/{#1},10/{#2}}{\draw[thick](\x,.3)--(\x,-.3)node[below]{\v};}
+\end{tikzpicture}\end{center}}
+
+\newcommand{\pg}[2]{\clearpage\pdfbookmark[1]{#2}{s\thepage}\head{#1}{#2}}
+\newcommand{\sous}[1]{\vfill\sub{#1}}
+\newcommand{\fin}[1]{\vfill\panel{#1}}
+\newcommand{\fig}[1]{\begin{center}\begin{tikzpicture}[font=\small,thick,>=Stealth]#1\end{tikzpicture}\end{center}}
+\newcommand{\tab}[2]{\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2\\\bottomrule\end{tabular*}\par}
+\newcommand{\on}{\mathrm{ON}}
+\newcommand{\um}{\,\mu\mathrm m}
+\newcommand{\du}{\mathrm{ps/(nm\cdot km)}}
+\newcommand{\raybox}{\fill[softgray](0,-1.35)rectangle(9,1.35);\draw(0,-.9)rectangle(9,.9);}
+\pg{01  /  CARTE DE RÉVISION}{Fibres optiques}
+\fig{
+\draw (0,0) node[left]{bits} --(.4,0)--(.4,.8)--(1,.8)--(1,0)--(1.6,0)--(1.6,.8)--(2.2,.8)--(2.2,0)--(2.5,0);
+\node[boxstep](a) at (3.5,.4){Laser};
+\begin{scope}[shift={(4.5,.4)},x=.8cm]\raybox
+\draw[flow](0,0)--(1.5,.9)--(4.5,-.9)--(7.5,.9)--(9,0);
+\draw[dashed](0,0)--(9,0);\end{scope}
+\node[boxstep] at (12.8,.4){Détecteur};
+\draw[->](13.9,0)--(16,0);\draw[domain=0:2,samples=80] plot({13.9+\x},{.6*exp(-15*(\x-.5)^2)+.6*exp(-15*(\x-1.5)^2)});
+\node at (8.1,-1.4){longueur $L$};
+}
+\go{Puissance reçue\\Le signal arrive-t-il ?}{Guidage\\Quels modes passent ?}{Dispersion\\Les bits restent-ils lisibles ?}
+\sous{Quel mot de l'énoncé donne la méthode ?}
+\tab{lll}{Indice donné & Premier calcul & Fiche\\\midrule
+Fenêtre, THz, canaux & $f=c/\lambda$, puis écart en fréquence & 2\\
+dB/km, sensibilité & additionner les pertes en dB & 3\\
+Surface, normale, réflexion & dessiner la normale & 4\\
+Air, eau, cône & calculer l'ouverture numérique & 5\\
+Diamètre, modes, coupure & $a=d/2$, puis $V$ & 6\\
+SI, GI, trajet & comparer les temps extrêmes & 7\\
+Temps-bit, seuil, portée & $\Delta T\leq\eta/B$ & 8\\
+Spectre, GHz, laser & convertir la largeur en nm & 9\\
+Courbure de $n$, guide & additionner $D_M$ et $D_G$ & 10\\
+DEL, LAN, largeur limite & isoler $\Delta\lambda$ & 11\\
+DSF, zéro, profil & imposer $D_G=-D_M$ & 12--13\\
+Deux dispersions, CC, QCM & bilan puis autocorrection & 14--16}
+\sous{Les conversions qui reviennent}
+\tab{llll}{$1\,\mathrm{km}=10^3$ m & $1\um=10^{-6}$ m & $1$ nm $=10^{-9}$ m & $1$ ps $=10^{-12}$ s\\
+$1$ THz $=10^{12}$ Hz & $1$ GHz $=10^9$ Hz & $1$ Mbit/s $=10^6$ bit/s & $1$ ns $=10^3$ ps}
+\fin{\textbf{Convention des CC}\quad $c=3\times10^8$ m/s. Longueur d'onde dans le vide, angles en degrés. Le guide fourni emploie parfois $299\,792\,458$ m/s, d'où de petits écarts.}
+
+\pg{02  /  SPECTRE ET MULTIPLEXAGE}{Où placer les canaux ?}
+\go{Longueur d'onde $\lambda$}{Plus $\lambda$ augmente,\\plus $f$ diminue}{$f\,[\mathrm{THz}]=300/\lambda\,[\mu\mathrm m]$}
+\fig{
+\begin{scope}[x=.035cm]
+\foreach \a/\b/\n in {0/100/O,100/200/E,200/270/S,270/305/C,305/365/L,365/415/U}{
+\ifnum\a=270\fill[yellowmark](\a,0)rectangle(\b,.85);\fi
+\draw(\a,0)rectangle(\b,.85)node[midway]{\n};\node[below] at (\a,0){\the\numexpr1260+\a\relax};}
+\node[below] at (415,0){1675};\node[above] at (50,.85){1310};\node[above] at (290,.85){1550};\node[above] at (400,.85){$\lambda$ (nm)};
+\end{scope}}
+\tab{lll}{Fenêtre & Repère & Pourquoi cette zone ?\\\midrule
+1 & 850 nm & courtes liaisons multimodes\\
+2 & 1300 à 1350 nm & dispersion faible de la fibre standard vers 1310 nm\\
+3 & 1550 nm & minimum des pertes de la silice\\
+4 et 5 & 1600 et vers 1400 nm & extension spectrale et réduction du pic OH}
+\capn{Aux petites $\lambda$, diffusion de Rayleigh. Aux grandes $\lambda$, absorption infrarouge. Une fenêtre est une plage exploitable. Les lettres O à U désignent les bandes du cours.}
+\sous{WDM combine plusieurs longueurs d'onde sur une fibre}
+\fig{
+\foreach \y in {0,1,2}{\draw[->](0,\y)node[left]{$\lambda_{\the\numexpr\y+1\relax}$}--(2,1);\draw[->](7,1)--(9,\y);}
+\draw[->,line width=1.1pt](2,1)--(7,1)node[midway,above]{fibre};
+\node[boxstep,fill=white]at(2,1){MUX};\node[boxstep,fill=white]at(7,1){DÉMUX};
+\draw[->](10,0)--(15,0)node[right]{$f$};
+\foreach \x in {10.5,11.5,...,14.5}\draw(\x,0)--(\x,1);
+\draw[<->](10.5,1.25)--(11.5,1.25)node[midway,above]{$s$};\node at(13.5,1.65){5 centres};}
+DWDM resserre l'espacement $s$. Sans garde, avec un premier centre au bord,
+\[
+W=c\left(\frac1{\lambda_{\min}}-\frac1{\lambda_{\max}}\right),\quad
+N=1+\left\lfloor W/s\right\rfloor,\quad B_{\rm total}=NB_{\rm canal}.
+\]
+\tab{llll}{Plage & $W$ & Pas $s$ & Centres\\\midrule
+1530 à 1610 nm & 9743 GHz & 25 GHz & $389+1=390$\\
+1530 à 1565 nm & 4385 GHz & 50 GHz & $87+1=88$}
+\fin{\textbf{Exemple}\quad $0{,}88$, $1{,}30$ et $1{,}55\um$ donnent $340{,}91$, $230{,}77$ et $193{,}55$ THz. La fréquence compte les oscillations. Le débit compte les bits transmis par seconde.}
+
+\pg{03  /  ATTÉNUATION}{Quelle puissance reste-t-il ?}
+\go{Pertes par km $\gamma$}{Ajouter les pertes fixes $A_f$}{$A=\gamma L+A_f$ en dB}
+\fig{
+\foreach \y/\a/\w/\p in {3/0/10/100,2/3/5.012/50{,}1,1/6/2.512/25{,}1,0/10/1/10}{
+\node[left] at(0,\y){$\a$ dB};\draw[fill=softgray](0,\y)rectangle(10,\y+.48);\draw[fill=yellowmark](0,\y)rectangle(\w,\y+.48);\node[right] at(10.3,\y+.24){$\p\,\%$ transmis};}}
+\[
+ A=10\log_{10}\frac{P_e}{P_r}
+ \quad\Longleftrightarrow\quad
+ \frac{P_r}{P_e}=10^{-A/10}
+ \quad\Longrightarrow\quad
+ \%\,\text{perdu}=100(1-10^{-A/10}).
+\]
+\sous{Exemple \quad Un kilomètre, trois fibres}
+\tab{lll}{$\gamma$ (dB/km)& Puissance conservée & Puissance perdue\\\midrule
+10 & 10\,\% & 90\,\%\\
+0,2 & 95,50\,\% & 4,50\,\%\\
+0,1 & 97,72\,\% & 2,28\,\%}
+Si 10\,\% subsistent après 50 km, $A=-10\log_{10}(0{,}1)=10$ dB et $\gamma=10/50=0{,}2$ dB/km.
+\sous{CC 3 \quad Jusqu'où peut-on aller ?}
+\fig{\draw[fill=softgray](0,0)rectangle(14,.9);\draw[fill=yellowmark](0,0)rectangle(1.75,.9)node[midway]{2 dB};\node at(8,.45){14,02 dB disponibles pour la fibre};
+\draw[<->](0,1.2)--(14,1.2)node[midway,above]{budget $10\log_{10}(2/0{,}05)=16{,}02$ dB};}
+\[
+ L_{\max}=\frac{A_{\max}-A_f}{\gamma}=\frac{16{,}02-2}{0{,}22}
+ =63{,}7\ \mathrm{km}.
+\]
+À 50 km, $A=0{,}22(50)+2=13$ dB. Donc $P_r=2(10^{-1{,}3})=\hi{$0{,}100$ mW}$.
+\fin{\textbf{Verdict}\quad $0{,}100>0{,}05$ mW, le récepteur reçoit assez de puissance. Vérifier aussi l'étalement des bits. Une marge imposée se retranche du budget disponible.}
+
+\pg{04  /  RÉFRACTION}{Quel angle faut-il utiliser ?}
+\go{Angle avec la surface $\psi$}{Mesurer depuis la normale\\$i=90^\circ-\psi$}{$n_i\sin i=n_t\sin r$}
+\fig{
+\fill[softgray](-6,0)rectangle(6,-2.8);
+\draw(-6,0)--(6,0)node[right]{surface};\draw[dashed](0,-2.8)--(0,3)node[above]{normale};
+\draw[flow](-4,2.598)node[left]{incident}--(0,0);\draw[flow](0,0)--(4,2.598)node[right]{réfléchi};
+\draw[flow](0,0)--(1.62,-2.495)node[right]{réfracté};
+\draw(-1.7,0)arc(180:147:1.7);\node at(-2.25,.55){$33^\circ$};
+\draw(0,1.2)arc(90:147:1.2);\node at(-.8,1.48){$i$};
+\draw(0,1.2)arc(90:33:1.2);\node at(.8,1.48){$i'=i$};
+\draw(0,-1.2)arc(-90:-57:1.2);\node at(.5,-1.55){$r$};
+\draw[rotate=33](.45,0)--(.45,-.45)--(0,-.45);
+\node at(-4,1){air};\node at(-4,-1){verre};}
+\textbf{Exemple}\quad Les rayons sortants sont perpendiculaires, donc $i+r=90^\circ$.
+\[
+ i=90^\circ-33^\circ=57^\circ,\qquad r=33^\circ,\qquad
+ n_{\rm verre}=\frac{\sin57^\circ}{\sin33^\circ}\simeq1{,}540.
+\]
+\sous{Dans l'autre sens, quand le rayon reste-t-il dans le verre ?}
+\fig{
+\foreach \x/\i/\lab in {0/25/{i<\theta_c},5.4/41.81/{i=\theta_c},10.8/60/{i>\theta_c}}{
+\begin{scope}[shift={(\x,0)}]
+\fill[softgray](-2.3,0)rectangle(2.3,-2);\draw(-2.3,0)--(2.3,0);\draw[dashed](0,-2)--(0,1.7);
+\draw[flow]({-90-\i}:2)--(0,0);\draw[flow](0,0)--({-90+\i}:2);
+\node at(0,-2.4){$\lab$};\end{scope}}
+\draw[flow](0,0)--(50.65:2);\draw[flow](5.4,0)--(7.6,0);
+\node at(10.8,2){réflexion totale};}
+Au seuil, $r=90^\circ$. Il faut $n_i>n_t$ et \hi{$i>\theta_c=\arcsin(n_t/n_i)$} pour la réflexion totale. Avec le verre de l'exercice, $\theta_c\simeq40{,}5^\circ$. Pour $n=1{,}5$, on trouve $41{,}8^\circ$.
+\fin{\textbf{À l'interface}\quad $f$ reste constante, $v_\phi=c/n$ et $\lambda_{\rm milieu}=\lambda_0/n$. Si $n$ augmente, le rayon se rapproche de la normale. Dans $n-ik$, $k$ traduit l'extinction.}
+
+
+\pg{05  /  GUIDAGE}{Quel rayon entre et reste guidé ?}
+\fig{
+\foreach \r/\c in {1.9/black!18,1.55/white,.78/yellowmark}\draw[fill=\c](0,0)circle(\r);
+\draw[->](0,0)--(.78,0)node[midway,above]{$a$};\draw[->](0,0)--(0,-1.55)node[midway,left]{$b$};
+\foreach \y/\t/\u in {1.75/1.75/{Revêtement : protection mécanique},1.1/.6/{Gaine $n_2$ : confinement},.55/-.25/{Cœur $n_1>n_2$ : propagation}}{\draw(.22,\y)--(2.6,\t)node[right]{\u};}
+\node[right]at(2.6,-1.6){Diamètre du cœur $d=2a$};}
+\go{Milieu extérieur $n_0$}{Au seuil interne\\$\sin\theta_c=n_2/n_1$}{$n_0\sin\alpha_m=\on$}
+\fig{\raybox
+\fill[yellowmark](-4,-1.8)--(0,0)--(-4,1.8)--cycle;
+\draw[dashed](-4,0)--(9,0);\draw(-4,1.8)--(0,0);
+\draw[flow](-4,-1.8)--(0,0)--(3,.9)--(9,-.9);
+\draw[dashed](3,-1.2)--(3,1.7);\node at(2.62,.34){$\theta$};\node at(1.65,.23){$\varphi$};
+\node at(-2.4,-.5){$\alpha_m$};\node at(-3,1.8){$n_0$};\node at(7,.5){$n_1$};\node at(7,1.13){$n_2$};}
+Pour un rayon méridien, $\varphi+\theta=90^\circ$. À l'entrée, Snell donne
+\[
+ n_0\sin\alpha_m=n_1\cos\theta_c=\sqrt{n_1^2-n_2^2}=\on.
+\]
+\[
+ \delta n=n_1-n_2,\qquad\Delta=\frac{\delta n}{n_1},\qquad
+ \on=n_1\sqrt{2\Delta-\Delta^2}\simeq n_1\sqrt{2\Delta}\quad(\Delta\ll1).
+\]
+\sous{TD 1.1 \quad Même fibre, deux milieux}
+$\on=\sqrt{1{,}500^2-1{,}480^2}=0{,}2441$. On en déduit $\alpha_m=\arcsin(\on/n_0)$.
+\fig{\foreach \x/\a/\t in {0/14.13/{Air, $n_0=1$},8/10.58/{Eau, $n_0=1{,}33$}}{
+\begin{scope}[shift={(\x,0)}]\draw[fill=yellowmark](0,0)--(5:0)--(\a:4.5)--(-\a:4.5)--cycle;\draw[dashed](0,0)--(4.7,0);\node at(2.4,-1.55){\t};\node[right]at(4.5,0){$\a^\circ$};\end{scope}}}
+\fin{\textbf{Contrôle}\quad L'eau réduit le demi-angle à $10{,}58^\circ$. L'ouverture numérique de la fibre reste identique. L'angle complet du cône vaut $2\alpha_m$.}
+
+\pg{06  /  MODES}{Un mode ou plusieurs ?}
+\go{Diamètre $d$ donné\\$a=d/2$}{$a$ et $\lambda$ dans la même unité}{$V=\dfrac{2\pi a}{\lambda}\on$}
+Un mode est une configuration du champ qui peut se propager dans le guide. La fréquence normalisée $V$ est sans unité.
+\fig{\fill[yellowmark](0,0)rectangle(6,1);\draw[->](0,0)--(14,0)node[right]{$V$};\draw(6,-.2)--(6,1.4);\node[below]at(6,-.2){$2{,}405$};\node at(3,.5){fondamental seul};\node at(10,.5){plusieurs modes possibles};\node[below]at(0,0){0};}
+\[
+\text{SI circulaire}\qquad V<2{,}405
+\iff\lambda>\underbrace{\frac{2\pi a\on}{2{,}405}}_{\lambda_c}
+\iff f<\frac{c}{\lambda_c}.
+\]
+\textbf{Exemple}\quad À $1{,}320\um$, avec $n_1=1{,}480$ et $n_2=1{,}478$, $\on=0{,}07692$.
+\[
+ a<\frac{2{,}405\lambda}{2\pi\on}\simeq6{,}57\um\qquad\Rightarrow\qquad d<13{,}14\um.
+\]
+\sous{TD 1.2 \quad Combien de modes quand $V$ est grand ?}
+$d=50\um\Rightarrow a=25\um$. Les indices donnent $\on=\sqrt{1{,}48^2-1{,}47^2}=0{,}17176$.
+\[
+ M_{\rm SI}\simeq\frac{V^2}{2},\qquad M_{\rm GI}\simeq\frac{p}{p+2}\frac{V^2}{2}
+ \quad\xrightarrow{p=2}\quad\frac{V^2}{4}.
+\]
+\fig{
+\foreach \y/\m/\n in {3/215.35/{1,30 \quad SI},2/107.675/{1,30 \quad GI},1/503.725/{0,85 \quad SI},0/251.863/{0,85 \quad GI}}{
+\node[left]at(0,\y){\n};\draw[fill=softgray](0,\y-.25)rectangle({\m/46},\y+.25);\node[right]at({\m/46},\y){\pgfmathprintnumber[fixed,precision=0]{\m}};}}
+\tab{lll}{$\lambda$ en $\mu$m & $V$ & Effet du changement\\\midrule
+1,30&20,75& SI guide environ deux fois plus de modes que GI\\
+0,85&31,74& $M$ multiplié par $(1{,}30/0{,}85)^2\simeq2{,}34$}
+\fin{\textbf{Piège}\quad Près de $2{,}405$, utiliser le seuil de coupure. Les formules en $V^2$ estiment un grand nombre de modes.}
+
+\pg{07  /  DISPERSION INTERMODALE}{Pourquoi le gradient aide-t-il ?}
+\fig{
+\foreach \y/\t in {0/{GI parabolique},4/{SI à saut}}{
+\begin{scope}[shift={(0,\y)}]\raybox\draw[dashed,->](0,0)--(9,0);
+\node at(4.5,1.8){\t};\draw[->](10,-1.3)--(10,1.4)node[above]{$n$};\draw[->](10,-1.3)--(15,-1.3)node[right]{$r$};\node[below] at(13.5,-1.3){$a$};\node[left] at(10,1){$n_1$};\node[left]at(10,-.8){$n_2$};
+\end{scope}}
+\draw[flow](0,4)--(1.5,4.9)--(4.5,3.1)--(7.5,4.9)--(9,4);
+\draw(10,5)--(13.5,5)--(13.5,3.2)--(14.7,3.2);
+\draw[domain=0:9,samples=80]plot(\x,{.8*sin(60*\x)});
+\draw[domain=0:3.5]plot({10+\x},{1-1.8*(\x/3.5)^2})--(14.7,-.8);}
+\textbf{SI}\quad Même indice partout dans le cœur. Le trajet oblique est plus long.
+\[
+ L_m=\frac{L}{\sin\theta_c}=L\frac{n_1}{n_2}
+ \quad\Rightarrow\quad \Delta T_m=\frac{L_m-L}{c/n_1}
+ =\frac{Ln_1(n_1-n_2)}{cn_2}.
+\]
+\textbf{GI}\quad Loin de l'axe, $n$ baisse et $c/n$ augmente. Le gain de vitesse compense une partie du détour.
+\[
+ n(r)\simeq n_1\sqrt{1-2\Delta(r/a)^p}\quad(r\leq a),\qquad
+ \Delta T_m\simeq\frac{n_1L\Delta^2}{8c}\quad(p=2).
+\]
+\capn{$p=1$ donne un profil triangulaire. Le cours place l'optimum près de $2(1-\Delta)$. Au-delà du cœur, $n=n_2$.}
+\sous{TD 1.3 \quad Sur 500 m, quel débit maximal ?}
+$n_1=1{,}486$, $n_2=1{,}45$, $\Delta=0{,}036/1{,}486=0{,}02423$. Le seuil n'est pas précisé. On prend les 10\,\% du cours, soit $B_{\max}=0{,}1/\Delta T_m$.
+\tab{lll}{Profil & Temps supplémentaire & Débit maximal\\\midrule
+SI & $61{,}49$ ns & $1{,}63$ Mbit/s\\
+GI idéal & $0{,}1817$ ns & $550$ Mbit/s}
+\fin{\textbf{Contrôle}\quad En SI, le retard dépend surtout de $\Delta$. En GI idéal, il dépend de $\Delta^2/8$. Ici, la limite de débit est multipliée par environ 338.}
+
+\pg{08  /  TEMPS-BIT ET PORTÉE}{Les bits vont-ils se chevaucher ?}
+\go{Débit $B$ en bit/s}{$T_B=1/B$\\tolérance $\eta T_B$}{$B_{\max}=\eta/\Delta T$}
+\fig{
+\foreach \y/\k/\t in {0/1.2/{fort étalement},2/6/{faible étalement}}{
+\begin{scope}[shift={(0,\y)}]\node[left] at(0,.55){\t};\draw[->](0,0)--(11,0)node[right]{$t$};
+\foreach \x in {2,5,8}{\draw[densely dashed,gray](\x,0)--(\x,1.35);}
+\foreach \z in {2,5,8}{\draw[domain=-2:2,samples=60,variable=\u]plot({\z+\u},{1.2*exp(-\k*\u*\u/2)});}
+\end{scope}}
+\draw[<->](2,3.5)--(5,3.5)node[midway,above]{$T_B$};}
+Un symbole déborde sur son voisin quand l'impulsion s'élargit trop. Le critère du cours limite cet étalement à une fraction du temps-bit.
+\[
+ \Delta T\leq\eta T_B,\quad
+ \eta=0{,}10\ \text{ou}\ 0{,}25,\qquad
+ B_{\max}\,[\mathrm{Mbit/s}]=\frac{1000\,\eta}{\Delta T\,[\mathrm{ns}]}.
+\]
+\sous{TD 1.4 \quad Remonter du retard à l'indice}
+En SI, $n_1\simeq n_2=1{,}45$. On connaît le retard par unité de longueur.
+\[
+ q=\frac{10\times10^{-9}}{10^3}=10^{-11}\ \mathrm{s/m}
+ \simeq\frac{n_2\Delta}{c}
+ \quad\Rightarrow\quad \Delta\simeq\frac{cq}{n_2}=0{,}002069.
+\]
+\[
+ \on\simeq1{,}45\sqrt{2\Delta}=0{,}0933,\qquad
+ \alpha_m=\arcsin(\on)=5{,}35^\circ\quad\text{dans l'air}.
+\]
+\go{10 km à 10 ns/km}{$\Delta T=100$ ns\\$\eta=0{,}25$}{$B_{\max}=2{,}50$ Mbit/s}
+\sous{Exemple \quad Même fibre, nouvelle distance}
+Si $\Delta T=qL$, alors $BL\leq\eta/q$. À la limite, le produit débit-distance reste constant.
+\[
+ 1{,}5\ \mathrm{Gbit/s}\times0{,}300\ \mathrm{km}=0{,}450\ \mathrm{Gbit/s\cdot km}
+ \quad\Rightarrow\quad B(2\ \mathrm{km})=225\ \mathrm{Mbit/s}.
+\]
+\fin{\textbf{Test inverse}\quad À 2,50 Mbit/s, $T_B=400$ ns. Un quart fait bien 100 ns. Si le retard est déjà donné pour toute la liaison, inutile de le multiplier encore par $L$.}
+
+
+\pg{09  /  DISPERSION CHROMATIQUE}{Pourquoi un seul mode s'étale-t-il ?}
+\go{Une impulsion contient\\plusieurs $\lambda$}{Chaque $\lambda$ a son délai\\$\tau=L/v_g$}{$\Delta T_c\simeq L|D|\Delta\lambda$}
+\fig{
+\draw[->](0,0)--(6,0)node[right]{$\lambda$};\draw[->](0,0)--(0,3)node[above]{$P$};
+\draw[domain=0:6,samples=80]plot(\x,{2.6*exp(-.69315*(\x-3)^2)});
+\draw[dashed](0,1.3)node[left]{$P_{\max}/2$}--(4,1.3);
+\draw[<->](2,1.3)--(4,1.3)node[midway,above]{$\Delta\lambda$};
+\foreach \x in {2,4}\draw[dashed](\x,1.3)--(\x,0);
+\draw[->](8,0)--(15,0)node[right]{$t$};
+\foreach \z in {10,13}\draw[dashed,domain=-1.9:1.9,samples=60,variable=\u]plot({\z+\u},{1.65*exp(-1.5*\u*\u)});
+\draw[<->](10,2)--(13,2)node[midway,above]{$|\tau_2-\tau_1|$};
+\node at(3,-.6){largeur à mi-hauteur};\node at(11.5,-.6){arrivée de deux composantes};}
+\[
+ v_\phi=\frac{\omega}{\beta}\quad\text{(phase)},\qquad
+ v_g=\frac{d\omega}{d\beta}\quad\text{(enveloppe)},\qquad
+ D=\frac1L\frac{d\tau}{d\lambda}.
+\]
+$\omega=2\pi f$ est la pulsation et $\beta$ la constante de propagation. Pour deux composantes proches, $\tau_2-\tau_1\simeq LD(\lambda_2-\lambda_1)$.
+\tab{lll}{Si $\lambda_{\rm rouge}>\lambda_{\rm bleu}$ & Premier arrivé & Dernier arrivé\\\midrule
+$D<0$ \quad dispersion normale & rouge & bleu\\
+$D>0$ \quad dispersion anormale & bleu & rouge}
+\capn{La phrase du cours inverse cet ordre. Le tableau suit la définition du cours. Une largeur temporelle reste positive dans les deux cas.}
+\sous{TD 2.3 \quad Le laser est donné en GHz}
+$\nu=c/\lambda$ donne $d\nu=-c\,d\lambda/\lambda^2$. Pour une bande étroite, on garde les largeurs positives.
+\[
+ \Delta\lambda\simeq\frac{\lambda^2}{c}\Delta\nu
+ =\frac{(1{,}55\times10^{-6})^2}{3\times10^8}\,10^{10}
+ =8{,}008\times10^{-11}\ \mathrm m=0{,}08008\ \mathrm{nm}.
+\]
+\[
+ \Delta T_c=100\ \mathrm{km}\times18\ \du\times0{,}08008\ \mathrm{nm}
+ \simeq\hi{144 ps}.
+\]
+\fin{\textbf{Repère à 1550 nm}\quad 1 GHz correspond à environ 0,008 nm. Si l'énoncé fournit directement une largeur en nm, passer au calcul de $\Delta T_c$.}
+
+\pg{10  /  MATÉRIAU ET GUIDE}{Comment calculer la dispersion ?}
+\go{Courbure de l'indice $n_1''$\\$\displaystyle D_M=-\frac{\lambda}{c}n_1''$}{Géométrie du guide\\$\displaystyle D_G=-\frac{n_1\Delta}{c\lambda}F(V)$}{Somme signée\\$D=D_M+D_G$}
+\fig{
+\draw[->](0,0)--(14,0)node[right]{$\du$};
+\foreach \x/\l in {0/0,6/20,12/40}\draw(\x,.12)--(\x,-.12)node[below]{$\l$};
+\draw[flow](0,2.4)--(12.4,2.4)node[midway,above]{matériau $+41{,}33$};
+\draw[dashed](12.4,2.4)--(12.4,1.5);\draw[flow](12.4,1.5)--(11.341,1.5)node[left]{guide $-3{,}53$};
+\draw[flow,line width=1.6pt](0,.6)--(11.341,.6)node[midway,above]{total $+37{,}80$};}
+\[
+ F(V)=V\frac{d^2(Vb)}{dV^2},\qquad b=\frac{n_{\rm eff}^2-n_2^2}{n_1^2-n_2^2},\quad
+ n_{\rm eff}=\frac{\beta\lambda}{2\pi}.
+\]
+Ici, $b$ désigne la constante de propagation normalisée. Le TD donne directement une approximation de $F$.
+\sous{1 \quad Vérifier l'intervalle avant d'utiliser la formule}
+$a=5\um$, $n_1=1{,}47$, $\Delta=2\times10^{-3}$, $\lambda=1{,}55\um$.
+\[
+ n_2=n_1(1-\Delta)=1{,}46706,\qquad
+ V=\frac{2\pi(5)}{1{,}55}\sqrt{1{,}47^2-1{,}46706^2}=1{,}8834.
+\]
+\[
+ 1{,}7<V<2{,}4\quad\Rightarrow\quad F(V)\simeq\frac{1{,}98}{V^2}=0{,}5582.
+\]
+\sous{2 \quad Calculer en mètres, convertir à la fin}
+\[
+ D_M=-\frac{1{,}55\times10^{-6}}{3\times10^8}(-0{,}8\times10^{10})
+ =41{,}33\times10^{-6}\ \mathrm{s/m^2}.
+\]
+\[
+ D_G=-\frac{1{,}47(0{,}002)(0{,}5582)}{(3\times10^8)(1{,}55\times10^{-6})}
+ =-3{,}53\times10^{-6}\ \mathrm{s/m^2}.
+\]
+\[
+ \boxed{D\simeq+37{,}8\ \du}
+\]
+\fin{\textbf{Conversion clé}\quad $1\,\du=10^{-12}/(10^{-9}\times10^3)=10^{-6}\,\mathrm{s/m^2}$. Multiplier une valeur en $\mathrm{s/m^2}$ par $10^6$ pour revenir en $\du$.}
+
+\pg{11  /  SOURCES ET LIAISON LAN}{Quelle largeur spectrale choisir ?}
+\go{Longueur $L$ en km}{$|D|$ en $\du$\\$\Delta\lambda$ en nm}{$\Delta T_c$ en ps}
+\sub{TD 2.2 \quad DEL ou laser sur 1 km à 1550 nm ?}
+\fig{
+\draw[->](0,0)--(14,0)node[right]{$\lambda$ (nm)};
+\draw[domain=-6.5:6.5,samples=100,variable=\u]plot({7+\u},{2.8*exp(-.69315*(\u/3)^2)});
+\draw[domain=-.32:.32,samples=80,variable=\u,densely dashed]plot({7+\u},{2.8*exp(-.69315*(\u/.06)^2)});
+\draw[<->](4,1.4)--(10,1.4);\node[fill=white] at(5.45,1.4){100 nm};
+\foreach \x/\n in {1/1450,4/1500,7/1550,10/1600,13/1650}\draw(\x,.08)--(\x,-.08)node[below]{\n};
+\draw[<-](7.04,2.1)--(9,3.1)node[right]{laser, 2 nm};\node at(2.2,1.2){DEL};}
+Le cours permet d'estimer $D_M$ vers $+22\,\du$ à 1550 nm. L'énoncé ne fixe pas sa valeur. Pour le matériau seul, on utilise $|D_M|$.
+\tab{lll}{Source & Largeur spectrale & Étalement estimé\\\midrule
+Diode électroluminescente & 100 nm & $22(1)(100)=2200$ ps $=2{,}2$ ns\\
+Diode laser & 2 nm & $22(1)(2)=44$ ps}
+\capn{Avec $D_M$ constant, la DEL donne 50 fois plus d'étalement. Ce rapport reste valable si la lecture du graphe change. Pour 100 nm, le modèle linéaire reste une estimation.}
+\sous{TD 2.4 \quad À 850 nm, quelle limite pour la source ?}
+La fibre est monomode. À 850 nm, la courbe du cours montre $|D_G|\ll|D_M|$. On néglige donc le guide dans cet exercice.
+\[
+ D\simeq D_M=-\frac{0{,}85\times10^{-6}}{3\times10^8}(3\times10^{10})
+ =-85\times10^{-6}\,\mathrm{s/m^2}=-85\,\du.
+\]
+\fig{\draw[fill=softgray](0,0)rectangle(14,.85);\draw[fill=yellowmark](0,0)rectangle(3.5,.85)node[midway]{250 ps};\node at(8.75,.425){750 ps};\draw[<->](0,1.1)--(14,1.1)node[midway,above]{1 ns $=1000$ ps};}
+\[
+ \Delta\lambda_{\max}=\frac{0{,}25(1000)}{5\times85}
+ =\hi{0,588 nm}.
+\]
+\fin{\textbf{Vérification}\quad $5\times85\times0{,}588\simeq250$ ps. Le régime monomode élimine la dispersion intermodale. Le guide peut encore contribuer à la dispersion chromatique.}
+
+\pg{12  /  PROFILS MONOMODES}{Où la dispersion s'annule-t-elle ?}
+\go{Point d'inflexion de $n_1$\\$D_M=0$}{Le guide contribue encore\\$D=D_G$}{Zéro total à $\lambda_{\rm DN}$\\$D_M=-D_G$}
+\fig{
+\foreach \x/\t in {0/SSMF,5.5/DSF,11/DFF}{
+\begin{scope}[shift={(\x,0)}]
+\node at(2,2.25){\bfseries\t};\draw[->](0,-1.7)--(0,1.65)node[left]{$D$};\draw[->](0,0)--(4.5,0)node[right]{$\lambda$};\node[left]at(0,0){0};\end{scope}}
+\draw(.2,-1) ..controls (1,.2) and (2,1)..(4.1,1.45);
+\draw(5.7,-1.35)..controls(7,-1)and(8,-.5)..(9.6,.65);
+\draw(11.2,-.2)..controls(12,.65)and(13.5,-.65)..(15.1,.2);
+\node at(2,-2){vers 1310 nm};\node at(7.5,-2){vers 1550 nm};\node at(13,-2){1300 à 1600 nm};}
+\tab{lll}{Famille & Objectif & Limite à retenir\\\midrule
+Standard & zéro près de la fenêtre 2 & $D$ reste positif à 1550 nm\\
+Décalée & zéro près du minimum de pertes & mélange à quatre ondes en DWDM\\
+Plate & faible $|D|$, ordre de $2\,\du$ & effets non linéaires possibles}
+\capn{Schémas de principe. Dans le profil du cours, $D_M$ change de signe vers 1280 nm. Le terme $D_G<0$ décale le zéro total vers une longueur d'onde plus grande.}
+\sous{Exemple \quad Lire le graphe du verre dopé à 1,50 $\mu$m}
+\fig{
+\draw[->](0,0)--(14,0)node[right]{$D$};
+\foreach \x/\n in {0/-15,2.5/-10,5/-5,7.5/0,10/5,12.5/10}\draw(\x,.12)--(\x,-.12)node[below]{$\n$};
+\foreach \x/\y/\t in {.5/1.1/{2,5},2.75/2/{3},4.75/1.15/{4}}{\draw(\x,0)--(\x,\y)node[above]{$a=\t\um$};\fill(\x,0)circle(2pt);}
+\draw[very thick](12.5,0)--(12.5,1.5)node[above]{$D_M$};\draw[dashed](2.5,-.6)--(2.5,-1.1)node[below]{cible $D_G=-10$};}
+Pour $d=8\um$, lire la courbe $a=4\um$. Le matériau donne $+10$ et le guide environ $-5{,}5$ en $\du$. Avec un laser de 2 nm,
+\[
+ \Delta T_c/L\simeq|10-5{,}5|\times 2\simeq9\ \mathrm{ps/km}.
+\]
+Pour annuler $D$, interpoler entre $-14$ et $-9{,}5$. On trouve $a\simeq2{,}94\um$, donc \hi{$d\simeq5{,}9\um$}.
+\fin{\textbf{Lecture graphique}\quad Les courbes sont repérées par le rayon. Le graphe justifie environ 9 à 10 ps/km et un diamètre proche de 6 $\mu$m.}
+
+\pg{13  /  CONCEPTION DSF}{Quel rayon pour une DSF ?}
+\go{$\lambda_\star=1550$ nm\\$D_G=-D_M$}{Choisir $V_\star$ et lire $F(V_\star)$}{Calculer $\delta n$, puis $n_2$,\\puis $\on$ et $a$}
+\fig{
+\draw[->](0,0)--(6,0)node[right]{$V$};\draw[->](0,0)--(0,2.7)node[left]{$F$};
+\draw(.4,.15)..controls(1,.25)and(1.7,2.2)..(2.66,2.2)..controls(3.6,2.2)and(4,.8)..(5.8,.35);
+\draw[dashed](2.66,0)node[below]{1,33}--(2.66,2.2);\fill(2.66,2.2)circle(2pt);\node[above]at(2.66,2.3){maximum du modèle};
+\draw[dashed](4.81,0)node[below]{2,405}--(4.81,2.3);
+\foreach \x/\t in {8/{saut},10.8/{triangle},13.6/{profil W}}{\draw[->](\x,0)--++(2.3,0);\node at(\x+1,-.5){\t};}
+\draw(8,2)--(9,2)--(9,.7)--(10.2,.7);\draw(10.8,2)--(12.1,.7)--(13,.7);\draw(13.6,2)--(14.4,2)--(14.4,.25)--(15,.25)--(15,.7)--(15.8,.7);}
+\capn{Schémas de principe. À $V\simeq1{,}33$, le modèle du cours maximise $F$. Un fort contraste accroît les contraintes à l'interface. Un profil segmenté permet d'ajuster le guidage.}
+\sous{1 \quad Isoler le contraste avant le rayon}
+\[
+ 0=D_M-\frac{(n_1-n_2)F(V_\star)}{c\lambda_\star}
+ \quad\Rightarrow\quad
+ \delta n=\frac{D_M\,c\lambda_\star}{F(V_\star)},\quad n_2=n_1-\delta n.
+\]
+\[
+ \Delta=\frac{\delta n}{n_1},\qquad \on=\sqrt{n_1^2-n_2^2},\qquad
+ a=\frac{V_\star\lambda_\star}{2\pi\on}.
+\]
+\sous{2 \quad Même $n_1=1{,}458$, même $V_\star=1{,}33$, données différentes}
+\tab{lll}{Grandeur & Exemple, hypothèse dopée & CC 3, valeurs imposées\\\midrule
+$D_M$ et $F$ & $13{,}5\,\du$ et $0{,}98$ & $22\,\du$ et $0{,}60$\\
+$\delta n$ & $0{,}00641$ & $22(10^{-6})(465)/0{,}60=0{,}01705$\\
+$n_2$ et $\Delta$ & $1{,}4516$ et $0{,}439\,\%$ & $1{,}44095$ et $1{,}169\,\%$\\
+$\on$ & $0{,}1365$ & $0{,}2223$\\
+Rayon et diamètre & $2{,}40\um$ et $4{,}81\um$ & $1{,}48\um$ et $2{,}95\um$}
+Le premier calcul suppose le verre du second graphe du cours. Dans les deux cas, $1{,}33<2{,}405$ confirme le régime monomode.
+\fin{\textbf{Et les 1,2\,\% du cours ?}\quad Ils décrivent un autre exemple. Avec $a=2{,}2\um$, ils donnent $n_2=1{,}4405$ et $V\simeq2{,}01$. Une DSF n'impose ni un contraste unique ni $V=1{,}33$.}
+
+
+\pg{14  /  BILAN DE DISPERSION}{Quel effet limite la liaison ?}
+\fig{
+\node[boxstep](m) at(0,3){Matériau $D_M$};
+\node[boxstep](g) at(4,3){Guide $D_G$};
+\node[marked](d) at(2,1.5){$D=D_M+D_G$};
+\node[boxstep](c) at(2,0){$\Delta T_c=L|D|\Delta\lambda$};
+\node[boxstep](a) at(10,3){Plusieurs modes ?};
+\node[boxstep](b) at(8,1.5){Oui, calcul SI ou GI};
+\node[boxstep](e) at(12,1.5){Non, $\Delta T_m=0$};
+\node[boxstep](f) at(10,0){$\Delta T_m$};
+\node[marked](t) at(6,-1.7){$\displaystyle\Delta T_t=\sqrt{\Delta T_c^2+\Delta T_m^2}$};
+\foreach \x/\y in {m/d,g/d,d/c,a/b,a/e,b/f,e/f,c/t,f/t}\draw[flow](\x)--(\y);}
+\textbf{Deux opérations différentes}\quad Les coefficients chromatiques se compensent parfois. Les deux largeurs temporelles se combinent en quadrature dans le modèle du cours.
+\sous{CC 3 C \quad Peut-on transmettre à 200 Mbit/s ?}
+À 850 nm, $D=-80\,\du$, $L=2$ km et $\Delta\lambda=10$ nm.
+\[
+ \Delta T_c=80(2)(10)=1600\ \mathrm{ps}=1{,}6\ \mathrm{ns}.
+\]
+\fig{
+\draw(0,0)--(4,0)node[midway,below]{1,6 ns}--(4,3)node[midway,right]{1,2 ns}--cycle;
+\draw(3.7,0)--(3.7,.3)--(4,.3);\node[rotate=36.87,above] at(2,1.5){2 ns};
+\foreach \y/\w/\t in {2/5/{toléré à 200 Mbit/s},.6/8/{étalement réel}}{\draw[fill=softgray](6,\y)rectangle(6+\w,\y+.45);\node[above right] at(6,\y+.45){\t};}
+\node[right] at(11,2.23){1,25 ns};\node[right] at(14,.83){2 ns};}
+\[
+ B_{\max}=\frac{0{,}25}{2\times10^{-9}}=\hi{125 Mbit/s}.
+\]
+À 200 Mbit/s, $T_B=5$ ns. Les 2 ns mesurées occupent 40\,\% du bit, au-delà des 25\,\% admis.
+\sous{Si la liaison est monomode}
+\[
+ BL\,[\mathrm{Gbit/s\cdot km}]\leq\frac{1000\,\eta}{|D|\Delta\lambda}
+ \quad (D\text{ en }\du,\ \Delta\lambda\text{ en nm}).
+\]
+\fin{\textbf{Exemple}\quad $D=1\,\du$, $\Delta\lambda=1$ nm et $\eta=0{,}1$ donnent $BL\leq100$ Gbit/s$\cdot$km. À 1 Gbit/s, la dispersion autorise 100 km. Contrôler ensuite les pertes.}
+
+\pg{15  /  TROIS CC BLANCS}{As-tu trouvé le bon résultat ?}
+\sub{CC 1 \quad Fondements et propagation}
+\tab{ll}{Partie & Valeurs intermédiaires et résultat\\\midrule
+B \quad 30 km & $f=193{,}55$ THz, $A=0{,}2(30)=6$ dB\\
+Puissance & $P_r=2(10^{-0{,}6})=0{,}502$ mW, perte de $74{,}9\,\%$\\
+C \quad 850 nm & $\on=0{,}1718$, $V=31{,}74$, environ 504 modes SI et 252 GI\\
+SI, 1 km & $33{,}56$ ns donnent $2{,}98$ Mbit/s à 10\,\%\\
+GI idéal, 1 km & $28{,}15$ ps donnent $3{,}55$ Gbit/s à 10\,\%\\
+D \quad $a=4{,}5\um$ & $\on=0{,}1207$, $\lambda_c=1{,}419\um$\\
+À 1550 nm & $17(40)(0{,}2)=136$ ps, donc $B_{\max}=735$ Mbit/s}
+\fig{
+\draw[->](0,0)--(15,0)node[right]{$\lambda$};
+\fill[yellowmark](7.46,.05)rectangle(14.5,.65);
+\foreach \x/\t in {2/1310,7.46/1419,14/1550}{\draw(\x,-.1)--(\x,.9);\node[below]at(\x,-.1){$\t$ nm};}
+\node at(4.5,.38){$V=2{,}606$};\node at(10.7,.38){$V=2{,}202$};
+\node at(4.5,1.1){multimode};\node at(10.7,1.1){monomode};}
+\sous{CC 2 \quad Conception et transmission}
+\tab{ll}{Partie & Valeurs intermédiaires et résultat\\\midrule
+B \quad Bande C & $196{,}0784-191{,}6933=4{,}3851$ THz\\
+Canaux & $\lfloor4385{,}1/50\rfloor+1=88$, soit 880 Gbit/s\\
+C \quad 8 ns/km & $\Delta\simeq0{,}1655\,\%$, $\on\simeq0{,}08343$, $\alpha_m\simeq4{,}79^\circ$\\
+Sur 5 km & $8(5)=40$ ns, donc $0{,}25/(40\,\mathrm{ns})=6{,}25$ Mbit/s\\
+D \quad 20 GHz & $\Delta\lambda=0{,}16017$ nm, $\Delta T_c=16(80)(0{,}16017)=205$ ps\\
+À 10\,\% & $B_{\max}=0{,}1/(205\,\mathrm{ps})\simeq488$ Mbit/s}
+\sous{CC 3 \quad Synthèse avancée}
+\go{B \quad Bilan, p. 3\\$L_{\max}=63{,}7$ km}{C \quad Durée, p. 14\\200 Mbit/s refusés}{D \quad DSF, p. 13\\$n_2=1{,}44095$, $a=1{,}48\um$}
+\fin{\textbf{Questions A}\quad CC 1, revoir les pages 2, 4, 7 et 9. CC 2, pages 2, 5, 6 et 10. CC 3, pages 9, 12 et 16. Les trois sujets fournis sont des entraînements.}
+
+\pg{16  /  RAPPEL ACTIF}{Que retenir pour le QCM ?}
+\sub{Du sémaphore à la fibre}
+\fig{
+\draw[->](0,0)--(15.7,0);
+\foreach \x/\y/\a/\b in {1/1/1794/Chappe,3.2/-1/1837/Morse,5.4/1/1896/Marconi,7.6/-1/1960/Laser,9.8/1/1970/Fibre télécom,12/-1/1977/Liaison commerciale,14.2/1/{années 1990}/WDM}{
+\draw(\x,0)--(\x,.55*\y);\fill(\x,0)circle(2pt);\node[align=center]at(\x,1.05*\y){\bfseries\a\\\b};}}
+Chappe utilise des signaux visibles, Morse des impulsions électriques et Marconi des ondes radio. Téléphonie, vidéo et objets connectés partagent aujourd'hui des réseaux de câbles et de liaisons radio.
+\tab{ll}{Choix & Argument physique\\\midrule
+Silice & faibles pertes, longue portée, grande capacité\\
+Plastique & grande ouverture, couplage facile, distances courtes\\
+Fibre diélectrique & isolation électrique, faible sensibilité électromagnétique\\
+Déploiement & génie civil, fragilité, raccordement et maintenance spécialisés}
+\sous{Pourquoi le DWDM peut-il souffrir quand $D$ est proche de zéro ?}
+\fig{
+\draw[->](0,0)--(14,0)node[right]{$f$};
+\foreach \x/\t in {2/1,5/2,8/3}{\draw[line width=1.2pt](\x,0)--(\x,1.6)node[above]{$f_\t$};}
+\draw[dashed](11,0)--(11,1.6)node[above]{$f_2+f_3-f_1$};
+\draw[<->](8,-.35)--(11,-.35)node[midway,below]{un pas de grille};}
+Le mélange à quatre ondes crée une fréquence parasite. Si les canaux sont équidistants, elle peut tomber sur un autre canal. Une dispersion très faible facilite l'accord de phase et peut renforcer ce mélange.
+\sous{Corrigé des 36 questions \quad Masquer avant de répondre}
+\tab{l*{12}{c}}{Position &1&2&3&4&5&6&7&8&9&10&11&12\\\midrule
+1 à 12 & B&D&B&A&D&D&C&B&C&C&B&A\\
+13 à 24 & D&C&A&B&D&B&D&B&C&A&B&A\\
+25 à 36 & A&C&B&D&A&D&C&C&C&A&A&D}
+\capn{Exemple de lecture pour la question 32, ligne 25 à 36, colonne 8. La réponse C correspond à $0{,}080$ nm.}
+\fin{\textbf{Avant de rendre}\quad \checkb\ rayon $d/2$ \quad\checkb\ angle à la normale \quad\checkb\ seuil imposé \quad\checkb\ signe de $D$\\
+\checkb\ ps ou ns \quad\checkb\ pertes ou puissance restante \quad\checkb\ largeur totale ou par km}
+\end{document}
+

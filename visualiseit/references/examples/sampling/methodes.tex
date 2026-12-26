@@ -1,0 +1,101 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\definecolor{inkorange}{HTML}{CD5417}
+\definecolor{faint}{gray}{.72}
+\definecolor{neutral}{gray}{.38}
+\tikzset{record/.style={draw=black!55,line width=.35pt,fill=white}, selected/.style={draw=inkorange,line width=.45pt,fill=inkorange!26}, link/.style={-{Stealth[length=1.1mm]},line width=.55pt,draw=inkorange}}
+\input{student.tex}
+\def\studentscale{.73}
+\newcommand{\human}[3]{\begin{scope}[shift={(#1+.11,#2-.04)},scale=\studentscale]\pgfmathtruncatemacro{\v}{mod(round(100*(#1)+40*(#2)),4)}\student{0}{0}{#3}{\v}\end{scope}}
+\newcommand{\sel}[2]{\human{#1}{#2}{inkorange}}
+\newcommand{\plain}[2]{\human{#1}{#2}{neutral}}
+\newcommand{\method}[4]{\node[anchor=north west,inner sep=0,font=\bfseries\normalsize] at (#1,#2) {#3};\node[anchor=north west,inner sep=0,text width=4.28cm,align=left,font=\footnotesize] at (#1,#2-.34) {#4};}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.6,5.82);
+% Heads and top legend
+\node[anchor=north west,inner sep=0,font=\bfseries\large] at (0,5.76) {Méthodes probabilistes};
+\node[anchor=north west,inner sep=0,font=\small,text=black!65] at (0,5.34) {Probabilités d’inclusion connues};
+\node[anchor=north west,inner sep=0,font=\bfseries\large] at (7.45,5.76) {Méthodes non probabilistes};
+\node[anchor=north west,inner sep=0,font=\small,text=black!65] at (7.45,5.34) {Probabilités d’inclusion inconnues};
+\draw[black!30,thin] (0,5.03)--(7.05,5.03) (7.45,5.03)--(14.6,5.03);
+\draw[black!22,thin] (7.25,5.76)--(7.25,.76);
+% 1: haphazard individual records, some retained
+\begin{scope}[shift={(.07,4.12)}]
+\foreach \x/\y in {0/.23,.34/.16,.68/.29,1.02/.22,1.36/.17,1.7/.28,2.04/.20}{\plain{\x}{\y}}
+\sel{.34}{.16}\sel{1.36}{.17}\sel{2.04}{.20}
+\end{scope}
+\method{2.58}{4.83}{Aléatoire simple}{Étudiants choisis au hasard.}
+% 2: strata, one per stratum
+\begin{scope}[shift={(.07,3.13)}]
+\foreach \g in {0,1,2}{
+ \draw[black!45,line width=.40pt] ({.79*\g},.06)--++(0,.59)--++(.72,0)--++(0,-.59);
+ \draw[black!35,line width=.25pt] ({.79*\g+.04},.10)--++(.64,0);
+ \foreach \i in {0,1}{\plain{.79*\g+.09+.31*\i}{.18}}
+}
+\sel{.09}{.18}\sel{1.19}{.18}\sel{1.67}{.18}
+\end{scope}
+\method{2.58}{3.83}{Stratifié}{Tirage dans chaque filière.}
+% 3: regularly spaced selections with a measuring bracket
+\begin{scope}[shift={(.07,2.13)}]
+\foreach \i in {0,...,7}{\plain{.29*\i}{.08}}
+\foreach \i in {0,3,6}{\sel{.29*\i}{.08}}
+\draw[inkorange,thin,<->] (.11,.56)--(.98,.56);
+\draw[inkorange,thin,<->] (.98,.56)--(1.85,.56);
+\node[font=\scriptsize,text=inkorange,fill=white,inner sep=1pt] at (.545,.56) {$k$};
+\node[font=\scriptsize,text=inkorange,fill=white,inner sep=1pt] at (1.415,.56) {$k$};
+\end{scope}
+\method{2.58}{2.83}{Systématique}{Un sur $k$, après départ aléatoire.}
+% 4: complete groups retained
+\begin{scope}[shift={(.07,1.13)}]
+\foreach \g in {0,1,2}{
+ \draw[black!55,line width=.5pt] ({.79*\g},.02)--++(0,.64)--++(.72,0)--++(0,-.64);
+ \foreach \i in {0,1}{\plain{.79*\g+.09+.31*\i}{.18}}
+}
+\fill[inkorange!12] (.79,.02) rectangle ++(.72,.64);
+\draw[inkorange,line width=.75pt] (.79,.02)--++(0,.64)--++(.72,0)--++(0,-.64);
+\sel{.88}{.18}\sel{1.19}{.18}
+\end{scope}
+\method{2.58}{1.83}{En grappes}{Classes entières tirées au sort.}
+% 5: convenient access, closest records at entry
+\begin{scope}[shift={(7.52,4.12)}]
+\foreach \x/\y in {.10/.2,.41/.2,.95/.37,1.66/.14,2.05/.34}{\plain{\x}{\y}}
+\sel{.10}{.2}\sel{.41}{.2}
+\draw[black!60,line width=.55pt] (-.02,.05)--(-.02,.66)--(.18,.66);
+\draw[black!35,thin] (-.02,.10) arc[start angle=-90,end angle=0,radius=.30];
+\draw[inkorange,line width=.6pt] (-.02,.10)--(-.02,.63);
+\draw[link] (-.20,.34)--(.07,.34);
+\end{scope}
+\method{10.03}{4.83}{Commodité}{Étudiants près de l’entrée.}
+% 6: quota count, 2 from A and 1 from B
+\begin{scope}[shift={(7.52,3.13)}]\def\studentscale{.65}
+\node[font=\scriptsize,anchor=east] at (.17,.53) {A};
+\node[font=\scriptsize,anchor=east] at (.17,.14) {B};
+\foreach \i in {0,...,4}{\plain{.23+.29*\i}{.38}\plain{.23+.29*\i}{-.01}}
+\sel{.23}{.38}\sel{.81}{.38}\sel{1.39}{-.01}
+\node[font=\scriptsize,text=inkorange,anchor=west] at (1.75,.52) {$=2$};
+\node[font=\scriptsize,text=inkorange,anchor=west] at (1.75,.13) {$=1$};
+\end{scope}
+\method{10.03}{3.83}{Quotas}{Effectifs fixés par filière.}
+% 7: criterion shown as diamond on record
+\begin{scope}[shift={(7.52,2.13)}]
+\foreach \i in {0,...,6}{\plain{.31*\i}{.14}}
+\foreach \i in {1,3,6}{\sel{.31*\i}{.14}\draw[inkorange,fill=inkorange] ({.31*\i+.11},.51)--++(.055,.055)--++(-.055,.055)--++(-.055,-.055)--cycle;}
+\end{scope}
+\method{10.03}{2.83}{Raisonné}{Selon un critère précis.}
+% 8: referral branches rather than generic zigzag
+\begin{scope}[shift={(7.52,1.13)}]
+\begin{scope}[shift={(.07,.26)},scale=.64]\student{0}{0}{inkorange}{0}\end{scope}
+\foreach \x/\y/\v in {.91/.45/1,.91/-.03/2,1.83/.45/3,1.83/-.03/0}{\begin{scope}[shift={(\x,\y)},scale=.60]\student{0}{0}{inkorange}{\v}\end{scope}}
+\draw[link] (.21,.46)--(.79,.65) (.21,.46)--(.79,.17);
+\draw[link] (1.04,.65)--(1.70,.65) (1.04,.17)--(1.70,.17);
+\end{scope}
+\method{10.03}{1.83}{Boule de neige}{Chaque étudiant recommande les suivants.}
+\foreach \y in {4.02,3.02,2.02}{\draw[black!14,line width=.25pt] (0,\y)--(7.05,\y) (7.45,\y)--(14.6,\y);}
+\draw[black!30,thin] (0,.72)--(14.6,.72);
+\node[anchor=west,inner sep=0,font=\footnotesize] at (0,.34) {\textbf{Avec remise :} l’individu est remis dans la population.};
+\node[anchor=west,inner sep=0,font=\footnotesize] at (7.45,.34) {\textbf{Sans remise :} l’individu n’est pas remis.};
+\end{tikzpicture}
+\end{document}

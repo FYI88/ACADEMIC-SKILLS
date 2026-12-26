@@ -1,66 +1,36 @@
+% visualiseit starter — copy next to visualiseit.sty, replace the sample page.
+% One \pg per question. Picture first, two short lines max between visuals.
 \documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,xcolor,geometry,fancyhdr,tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
-\geometry{top=19mm,bottom=17mm,left=18mm,right=18mm}
-\definecolor{yellowmark}{HTML}{FFF1A0}
-\definecolor{linegray}{gray}{.78}
-\definecolor{softgray}{gray}{.96}
-\definecolor{muted}{gray}{.40}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\sffamily PHYSIQUE}
-\fancyhead[R]{\small\sffamily TD / CORRIGÉ VISUEL}
-\fancyfoot[L]{\small\sffamily Révision}
-\fancyfoot[R]{\small\sffamily\thepage}
-\setlength{\headheight}{14pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\abovedisplayskip}{5pt}
-\setlength{\belowdisplayskip}{5pt}
-\renewcommand{\arraystretch}{1.22}
-\newcommand{\TE}{\mathrm{TE}}
-\newcommand{\TM}{\mathrm{TM}}
-\newcommand{\dd}{\mathrm d}
-\newcommand{\Hh}{\mathbf H}
-\newcommand{\E}{\mathbf E}
-\newcommand{\hi}[1]{\colorbox{yellowmark}{\strut #1}}
-\newcommand{\head}[2]{\vspace*{1mm}{\sffamily\small\color{muted}#1}\par{\fontsize{28}{32}\selectfont\bfseries #2}\par\vspace{1.4mm}\hrule\vspace{4mm}}
-\newcommand{\sub}[1]{\par\vspace{1.5mm}{\large\bfseries #1}\par}
-\newcommand{\capn}[1]{{\small\color{muted}#1}}
-\newcommand{\panel}[1]{\par\noindent\fcolorbox{linegray}{softgray}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#1}}\par}
-\newcommand{\linegap}{\vspace{3mm}}
-\newcommand{\checkb}{\(\square\)}
-\tikzset{>=Stealth,diagram/.style={line width=.65pt},flow/.style={-{Stealth[length=2.4mm]},line width=.7pt},boxstep/.style={draw=black,rounded corners=2pt,inner sep=6pt,align=center,font=\small},marked/.style={boxstep,fill=yellowmark},tinylabel/.style={font=\scriptsize},smalllabel/.style={font=\small},axis/.style={->,line width=.6pt}}
+\usepackage{visualiseit}
+\vishead{MATIÈRE}{TD 1 / CORRIGÉ VISUEL}{Révision}
 \begin{document}
 
-\newcommand{\go}[3]{\par\begin{center}\begin{tikzpicture}[font=\small]
-\node[boxstep,text width=4.3cm](a){#1};
-\node[boxstep,text width=4.3cm,right=8mm of a](b){#2};
-\node[marked,text width=4.3cm,right=8mm of b](c){#3};
-\draw[flow](a)--(b);\draw[flow](b)--(c);
-\end{tikzpicture}\end{center}}
-\newcommand{\band}[4]{\begin{center}\begin{tikzpicture}
-\draw[->](0,0)--(15,0)node[right]{#4};
-\draw[yellowmark,line width=10pt](4,0)--(10,0);
-\draw[thick](4,0)--(10,0)node[midway,above=4pt]{\bfseries #3};
-\foreach \x/\v in {4/{#1},10/{#2}}{\draw[thick](\x,.3)--(\x,-.3)node[below]{\v};}
-\end{tikzpicture}\end{center}}
-% Replace the sample below and customize the headers above.
 \head{EXERCICE 1 / MOUVEMENT}{Quelle distance en 3 secondes ?}
-\go{Vitesse constante\\$v=2$ m/s}{Chaque seconde ajoute\\2 mètres}{Distance parcourue\\$d=v\,t$}
-\sub{1. Dessine une flèche par seconde}
-\begin{center}\begin{tikzpicture}[x=2cm]
-\foreach \i in {0,1,2,3}{
-\fill (2*\i,0) circle(2pt) node[below=4pt]{$\the\numexpr2*\i\relax$ m};
-\node[above=4pt] at (2*\i,0){$\i$ s};}
-\foreach \i in {0,1,2}{\draw[flow,shorten >=3pt,shorten <=3pt](2*\i,0)--(2*\i+2,0);}
-\end{tikzpicture}\end{center}
-\sub{2. Additionne les trois distances}
-La vitesse reste constante. Les trois flèches ont donc la même longueur.
+\beside{\begin{tikzpicture}
+\begin{axis}[vis small,xlabel=$t$ (s),ylabel=$d$ (m),xmin=0,xmax=3.6,ymin=0,ymax=7.5]
+\addplot[fill=givenblue,draw=none,domain=0:3] {2*x} \closedcycle;
+\addplot[main,domain=0:3.3] {2*x};
+\addplot[keypt] coordinates {(3,6)};
+\node[above left] at (axis cs:3,6){$(3;6)$};
+\end{axis}\end{tikzpicture}}
+{\hig{$v=2$ m/s constante}\\[4pt]
+Droite : $d$ grandit de 2 m par seconde.\\[4pt]
+Zone bleue : les 3 premières secondes.}
+
+\sub{1. Une flèche par seconde}
+\fig{\begin{scope}[x=2cm]
+\foreach \i in {0,1,2,3}{\fill (\i,0) circle(2pt) node[below=4pt]{$\the\numexpr2*\i\relax$ m};
+\node[above=4pt] at (\i,0){$\i$ s};}
+\foreach \i in {0,1,2}{\draw[flow,shorten >=3pt,shorten <=3pt](\i,0)--(\i+1,0);}
+\end{scope}}
+
+\sub{2. Choisir la formule}
 \[
- d=2+2+2=2\,\mathrm{m/s}\times3\,\mathrm{s}=\hi{$6$ m}.
+ \ann{d}{distance (m)}=\ann{v}{vitesse (m/s)}\times\ann{t}{durée (s)}
+ =2\times3=\hi{$6$ m}
 \]
-\panel{\textbf{Vérifie.} Divise 6 m par 3 s. Tu retrouves 2 m/s.}
+\trap{Additionner les positions $0+2+4+6$.}{Additionner les \emph{trajets} : $2+2+2$.}
+\vspace{2mm}
+\recall{Et en 5 secondes ?}{10 m}
+\fin{\textbf{Vérifie.} $6\div3=2$ m/s : on retrouve la vitesse.}
 \end{document}
