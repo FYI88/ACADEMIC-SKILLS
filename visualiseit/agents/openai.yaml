@@ -1,0 +1,14 @@
+interface:
+  display_name: visualiseit
+  short_description: Visual LaTeX study sheets and step-by-step solutions
+  default_prompt: Use $visualiseit to turn this TD into a concise illustrated French
+    PDF explaining how to choose each formula.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
