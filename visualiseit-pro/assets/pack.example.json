@@ -1,0 +1,27 @@
+{
+  "title": "Architecture des ordinateurs · 8086",
+  "kicker": "ENSA Tanger · révision examen",
+  "out": "architecture-complet.html",
+  "page_max_side": 1300,
+  "jpeg_quality": 72,
+  "doc_pdf_max_mb": 1.0,
+  "days": [
+    {
+      "id": "01",
+      "title": "Mémoire, bus et assemblage",
+      "subtitle": "Capacité, fils d'adresse, puces en série / parallèle",
+      "fiche": "pdf/01-memoire-bus.pdf"
+    },
+    {
+      "id": "02",
+      "title": "TD1 · Mémoires, corrigé audité",
+      "subtitle": "Ex. 1 à 7 avec schémas de câblage",
+      "fiche": "pdf/02-td1-corrige.pdf",
+      "quiz": { "file": "quiz/td1-quiz.html", "label": "TD1 Mémoires", "questions": 30 },
+      "docs": [
+        { "id": "e", "label": "Énoncé du TD1", "pdf": "sources/td1-enonce.pdf" },
+        { "id": "c", "label": "Correction du professeur", "pdf": "sources/td1-correction.pdf" }
+      ]
+    }
+  ]
+}

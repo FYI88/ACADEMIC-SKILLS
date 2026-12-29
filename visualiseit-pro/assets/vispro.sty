@@ -1,0 +1,37 @@
+% vispro.sty — corrigé-mode add-on for visualiseit. Load AFTER \usepackage{visualiseit}.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vispro}[2026/12/29 visualiseit-pro corrige mode]
+\RequirePackage{listings}
+
+% ---------- code listings (assembler, C, Python, pseudo-code) ----------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,
+  rulecolor=\color{linegray},backgroundcolor=\color{softgray},
+  xleftmargin=4pt,xrightmargin=4pt,aboveskip=3pt,belowskip=3pt,
+  commentstyle=\color{muted},morecomment=[l]{;},morecomment=[l]{//},morecomment=[l]{\#},
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1
+           {ô}{{\^o}}1 {î}{{\^i}}1 {ç}{{\c{c}}}1 {É}{{\'E}}1
+           {≥}{{$\geq$}}1 {≤}{{$\leq$}}1 {→}{{$\to$}}1 {←}{{$\leftarrow$}}1 {×}{{$\times$}}1}
+
+% ---------- labels (rename with \renewcommand for another language) ----------
+\newcommand{\origlabel}{Support d'origine}
+\newcommand{\corrlabel}{Version corrigée}
+\newcommand{\hyplabel}{Hypothèse}
+\newcommand{\orig}{\colorbox{traprose}{\strut\small\bfseries\origlabel}}
+\newcommand{\corr}{\colorbox{checkgreen}{\strut\small\bfseries\corrlabel}}
+
+% ---------- answers and verdicts ----------
+\newcommand{\rep}[1]{\colorbox{yellowmark}{\strut\textbf{#1}}}          % final answer chip
+\newcommand{\vok}{\colorbox{checkgreen}{\strut\small\bfseries juste}}
+\newcommand{\vfaux}{\colorbox{traprose}{\strut\small\bfseries faux}}
+\newcommand{\vflou}{\colorbox{givenblue}{\strut\small\bfseries ambigu}}
+\newcommand{\vmanque}{\fcolorbox{black}{white}{\strut\small\bfseries manquant}}
+\newcommand{\hyp}[1]{\fcolorbox{black}{white}{\strut\small\bfseries\hyplabel}\,{\small #1}}
+
+% ---------- side by side: original | corrected ----------
+% Environments (not macros) so that lstlisting works inside.
+\newenvironment{origside}[1][.48]{\par\noindent\begin{minipage}[t]{#1\linewidth}\orig\par}{\end{minipage}\hfill}
+\newenvironment{corrside}[1][.48]{\begin{minipage}[t]{#1\linewidth}\corr\par}{\end{minipage}\par}
+\newenvironment{leftside}[1][.48]{\par\noindent\begin{minipage}[t]{#1\linewidth}}{\end{minipage}\hfill}
+\newenvironment{rightside}[1][.48]{\begin{minipage}[t]{#1\linewidth}}{\end{minipage}\par}
+
+\endinput

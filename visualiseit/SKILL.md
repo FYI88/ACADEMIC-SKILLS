@@ -63,3 +63,5 @@ Cover the 10 teaching questions **as visual slots, not paragraphs**:
 3. `pdflatex -interaction=nonstopmode -halt-on-error sheet.tex`; read the log for errors, overfull boxes, missing glyphs.
 4. Render every page (`pdftoppm -r 80 -png sheet.pdf p`) and look: labels overlapping, arrows clipped, empty half-pages, text walls. Fix and re-render.
 5. Deliver the PDF and the `.tex` + `visualiseit.sty`; no private paths. Report any unresolved limitation.
+
+For a whole course or exam pack, corrigés whose official answers need checking, or a single sendable HTML file, use `visualiseit-pro` on top of this skill: it adds source inventory, a correction audit, a one-command GREEN/RED build (steps 2–4 above in one script) and the bundle.

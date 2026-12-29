@@ -23,7 +23,7 @@ VISUAL_MACROS = ("fig", "tab", "pctbars", "unitchain", "timeline", "venn", "laye
                  "iconarray", "band", "beforeafter", "go", "trap", "recall", "tikz")
 # structural macros removed with their arguments, not counted
 STRUCT_MACROS = ("pg", "head", "sub", "sous", "vishead", "capn")
-VISUAL_ENVS = ("tikzpicture", "tabular", "tabular*", "tabularx")
+VISUAL_ENVS = ("tikzpicture", "tabular", "tabular*", "tabularx", "lstlisting", "verbatim")  # code is shown, not prose
 MATH_ENVS = ("equation", "equation*", "align", "align*")
 PAGE_RE = re.compile(r"\\pg\{|\\head\{|\\newpage|\\clearpage")
 
